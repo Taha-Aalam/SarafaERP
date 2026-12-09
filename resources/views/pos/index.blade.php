@@ -128,7 +128,7 @@
             <input type="hidden" name="branch_id" :value="branchId">
 
             <div class="space-y-3 text-sm">
-                <x-field name="customer_id" label="Customer" type="select" x-model="customerId">
+                <x-field name="customer_id" label="Customer" type="select" x-model="customerId" @change="oldGoldPurchaseId=''; advanceCustomOrderId=''; goldSchemeId=''; oldGoldDeduction=0; advanceAdjusted=0; schemeAdjusted=0">
                     <option value="">Walk-in customer</option>
                     @foreach($customers as $c)
                         <option value="{{ $c->id }}">{{ $c->name }} ({{ $c->phone }}), {{ strtoupper($c->group_tier) }}</option>
@@ -156,10 +156,33 @@
                     <x-field name="discount_amount" label="Invoice discount (₹)" type="number" step="1" x-model.number="discountAmount" />
                 </div>
 
-                <div class="grid grid-cols-3 gap-2">
-                    <x-field name="old_gold_deduction" label="Old gold ₹" type="number" step="1" x-model.number="oldGoldDeduction" />
-                    <x-field name="advance_adjusted" label="Advance ₹" type="number" step="1" x-model.number="advanceAdjusted" />
-                    <x-field name="scheme_adjusted" label="Scheme ₹" type="number" step="1" x-model.number="schemeAdjusted" />
+                <div class="space-y-3">
+                    <div class="space-y-1">
+                        <label for="old_gold_purchase_id" class="block text-xs font-medium text-slate-700">Old-gold purchase to redeem</label>
+                        <select id="old_gold_purchase_id" name="old_gold_purchase_id" x-model="oldGoldPurchaseId" @change="oldGoldDeduction = 0" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white placeholder:text-slate-500 focus:ring-2 focus:ring-amber-700 focus:outline-none">
+                            <option value="">None</option>
+                            <template x-for="opt in currentAdjustments('oldGold')" :key="opt.id"><option :value="opt.id" x-text="opt.label"></option></template>
+                        </select>
+                        <x-field name="old_gold_deduction" label="Old gold ₹" type="number" step="1" x-model.number="oldGoldDeduction" x-bind:max="selectedAvailable('oldGold', oldGoldPurchaseId)" x-bind:disabled="!oldGoldPurchaseId" />
+                    </div>
+
+                    <div class="space-y-1">
+                        <label for="advance_custom_order_id" class="block text-xs font-medium text-slate-700">Advance booking to redeem</label>
+                        <select id="advance_custom_order_id" name="advance_custom_order_id" x-model="advanceCustomOrderId" @change="advanceAdjusted = 0" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white placeholder:text-slate-500 focus:ring-2 focus:ring-amber-700 focus:outline-none">
+                            <option value="">None</option>
+                            <template x-for="opt in currentAdjustments('advances')" :key="opt.id"><option :value="opt.id" x-text="opt.label"></option></template>
+                        </select>
+                        <x-field name="advance_adjusted" label="Advance ₹" type="number" step="1" x-model.number="advanceAdjusted" x-bind:max="selectedAvailable('advances', advanceCustomOrderId)" x-bind:disabled="!advanceCustomOrderId" />
+                    </div>
+
+                    <div class="space-y-1">
+                        <label for="gold_scheme_id" class="block text-xs font-medium text-slate-700">Gold scheme to redeem</label>
+                        <select id="gold_scheme_id" name="gold_scheme_id" x-model="goldSchemeId" @change="schemeAdjusted = 0" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white placeholder:text-slate-500 focus:ring-2 focus:ring-amber-700 focus:outline-none">
+                            <option value="">None</option>
+                            <template x-for="opt in currentAdjustments('schemes')" :key="opt.id"><option :value="opt.id" x-text="opt.label"></option></template>
+                        </select>
+                        <x-field name="scheme_adjusted" label="Scheme ₹" type="number" step="1" x-model.number="schemeAdjusted" x-bind:max="selectedAvailable('schemes', goldSchemeId)" x-bind:disabled="!goldSchemeId" />
+                    </div>
                 </div>
 
                 <!-- Summary Box -->
@@ -213,6 +236,19 @@ function jewelleryPos() {
         oldGoldDeduction: 0,
         advanceAdjusted: 0,
         schemeAdjusted: 0,
+        adjustments: @json($adjustmentCatalog),
+        oldGoldPurchaseId: '',
+        advanceCustomOrderId: '',
+        goldSchemeId: '',
+
+        currentAdjustments(kind) {
+            return (this.adjustments[this.customerId] || {})[kind] || [];
+        },
+
+        selectedAvailable(kind, id) {
+            const opt = this.currentAdjustments(kind).find(o => String(o.id) === String(id));
+            return opt ? opt.available : 0;
+        },
         paidAmount: 0,
         submitting: false,
 

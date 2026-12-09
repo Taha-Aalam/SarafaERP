@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\ApprovalRequest;
 use App\Models\Branch;
 use App\Models\Customer;
+use App\Models\CustomOrder;
+use App\Models\GoldScheme;
 use App\Models\InventoryItem;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
@@ -22,6 +24,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class PosController extends Controller
 {
@@ -65,6 +68,52 @@ class PosController extends Controller
 
         $recentInvoices = Invoice::with(['customer', 'branch'])->latest('billed_at')->take(10)->get();
         $oldGoldAvailable = OldGoldPurchase::with('customer')->where('status', 'approved')->whereNull('invoice_id')->get();
+
+        // Per-customer settlement credits the cashier may draw on at this
+        // checkout, with remaining balances derived from prior (non-
+        // estimate, non-trashed) invoices. Convenience data only — the
+        // server re-validates every reference at checkout/preview.
+        $consumedBy = fn (string $refColumn, string $amountColumn) => Invoice::query()
+            ->whereNotNull($refColumn)
+            ->where('invoice_type', '!=', 'estimate')
+            ->selectRaw("{$refColumn} as ref_id, SUM({$amountColumn}) as used")
+            ->groupBy($refColumn)
+            ->pluck('used', 'ref_id');
+        $oldGoldUsed = $consumedBy('old_gold_purchase_id', 'old_gold_deduction');
+        $advanceUsed = $consumedBy('advance_custom_order_id', 'advance_adjusted');
+        $schemeUsed = $consumedBy('gold_scheme_id', 'scheme_adjusted');
+
+        $adjustmentCatalog = [];
+        foreach (OldGoldPurchase::where('status', 'approved')->whereNotNull('customer_id')->get() as $purchase) {
+            $available = round((float) $purchase->valuation_amount - (float) ($oldGoldUsed[$purchase->id] ?? 0), 2);
+            if ($available > 0) {
+                $adjustmentCatalog[$purchase->customer_id]['oldGold'][] = [
+                    'id' => $purchase->id,
+                    'label' => "{$purchase->receipt_no} · {$purchase->item_description} · available ₹".number_format($available, 2),
+                    'available' => $available,
+                ];
+            }
+        }
+        foreach (CustomOrder::where('status', '!=', 'cancelled')->where('advance_paid', '>', 0)->get() as $order) {
+            $available = round((float) $order->advance_paid - (float) ($advanceUsed[$order->id] ?? 0), 2);
+            if ($available > 0) {
+                $adjustmentCatalog[$order->customer_id]['advances'][] = [
+                    'id' => $order->id,
+                    'label' => "{$order->order_no} · {$order->title} · advance available ₹".number_format($available, 2),
+                    'available' => $available,
+                ];
+            }
+        }
+        foreach (GoldScheme::whereIn('status', ['active', 'matured'])->get() as $scheme) {
+            $available = round((float) $scheme->total_paid - (float) ($schemeUsed[$scheme->id] ?? 0), 2);
+            if ($available > 0) {
+                $adjustmentCatalog[$scheme->customer_id]['schemes'][] = [
+                    'id' => $scheme->id,
+                    'label' => "{$scheme->scheme_no} · {$scheme->scheme_name} · available ₹".number_format($available, 2),
+                    'available' => $available,
+                ];
+            }
+        }
         $canOverrideRate = Auth::user()->canOverrideMetalRate();
         $gold22kRow = MetalRate::latestApprovedRow('Gold', '22K', $branchId);
         $default22kRate = $gold22kRow ? (float) $gold22kRow->rate_per_gram : 0.0;
@@ -72,7 +121,7 @@ class PosController extends Controller
 
         return view('pos.index', compact(
             'branchId', 'branches', 'customers', 'salespersons',
-            'availableItems', 'recentInvoices', 'oldGoldAvailable',
+            'availableItems', 'recentInvoices', 'oldGoldAvailable', 'adjustmentCatalog',
             'canOverrideRate', 'default22kRate', 'default22kEffectiveAt'
         ));
     }
@@ -102,12 +151,125 @@ class PosController extends Controller
             'old_gold_deduction' => 'nullable|numeric|min:0',
             'advance_adjusted' => 'nullable|numeric|min:0',
             'scheme_adjusted' => 'nullable|numeric|min:0',
+            'customer_id' => 'nullable|exists:customers,id',
+            'old_gold_purchase_id' => 'nullable|integer',
+            'advance_custom_order_id' => 'nullable|integer',
+            'gold_scheme_id' => 'nullable|integer',
         ]);
+
+        // Preview must apply the same reference/balance rules as checkout.
+        $this->validatePosAdjustments($request, lock: false);
 
         return response()->json($calculator->calculateInvoice(
             $data['items'] ?? [],
             $request->only(['discount_amount', 'gst_type', 'rounding_mode', 'old_gold_deduction', 'advance_adjusted', 'scheme_adjusted'])
         ));
+    }
+
+    /**
+     * S3(b): every settlement adjustment must consume a real record owned
+     * by the billed customer, resolved through the normal branch-scoped
+     * queries (cross-branch ids simply do not resolve → 422). Remaining
+     * balance = record value minus what prior non-estimate, non-trashed
+     * invoices already consumed from it. Returns the validated references
+     * to persist on the invoice (null when no amount was claimed).
+     *
+     * @return array{old_gold_purchase_id: int|null, advance_custom_order_id: int|null, gold_scheme_id: int|null}
+     *
+     * @throws ValidationException
+     */
+    private function validatePosAdjustments(Request $request, bool $lock): array
+    {
+        $customerId = $request->input('customer_id') ? (int) $request->input('customer_id') : null;
+        $refs = [
+            'old_gold_purchase_id' => null,
+            'advance_custom_order_id' => null,
+            'gold_scheme_id' => null,
+        ];
+        $errors = [];
+
+        $consumed = fn (string $refColumn, string $amountColumn, int $refId) => (float) Invoice::query()
+            ->where($refColumn, $refId)
+            ->where('invoice_type', '!=', 'estimate')
+            ->sum($amountColumn);
+
+        $resolve = function (string $modelClass, mixed $id) use ($lock) {
+            if (! $id) {
+                return null;
+            }
+            $query = $modelClass::whereKey($id);
+            if ($lock) {
+                $query->lockForUpdate();
+            }
+
+            return $query->first();
+        };
+
+        // Old-gold exchange purchase.
+        $oldGoldAmount = (float) $request->input('old_gold_deduction', 0);
+        if ($oldGoldAmount > 0) {
+            $purchase = $resolve(OldGoldPurchase::class, $request->input('old_gold_purchase_id'));
+            if (! $purchase) {
+                $errors['old_gold_purchase_id'] = 'Select the approved old-gold purchase this deduction is against.';
+            } elseif (! $customerId || (int) $purchase->customer_id !== $customerId) {
+                $errors['old_gold_purchase_id'] = 'The selected old-gold purchase does not belong to the billed customer.';
+            } elseif ($purchase->status !== 'approved') {
+                $errors['old_gold_purchase_id'] = 'Only an approved old-gold purchase can be used as a deduction.';
+            } else {
+                $available = round((float) $purchase->valuation_amount - $consumed('old_gold_purchase_id', 'old_gold_deduction', $purchase->id), 2);
+                if ($oldGoldAmount > $available) {
+                    $errors['old_gold_deduction'] = 'Old-gold deduction exceeds the available value of ₹'.number_format(max(0, $available), 2).' on the selected purchase.';
+                } else {
+                    $refs['old_gold_purchase_id'] = $purchase->id;
+                }
+            }
+        }
+
+        // Advance paid on a custom-order booking.
+        $advanceAmount = (float) $request->input('advance_adjusted', 0);
+        if ($advanceAmount > 0) {
+            $order = $resolve(CustomOrder::class, $request->input('advance_custom_order_id'));
+            if (! $order) {
+                $errors['advance_custom_order_id'] = 'Select the custom order whose advance this adjustment is against.';
+            } elseif (! $customerId || (int) $order->customer_id !== $customerId) {
+                $errors['advance_custom_order_id'] = 'The selected advance booking does not belong to the billed customer.';
+            } elseif ($order->status === 'cancelled') {
+                $errors['advance_custom_order_id'] = 'A cancelled order\'s advance cannot be adjusted.';
+            } else {
+                $available = round((float) $order->advance_paid - $consumed('advance_custom_order_id', 'advance_adjusted', $order->id), 2);
+                if ($advanceAmount > $available) {
+                    $errors['advance_adjusted'] = 'Advance adjustment exceeds the available advance of ₹'.number_format(max(0, $available), 2).' on the selected booking.';
+                } else {
+                    $refs['advance_custom_order_id'] = $order->id;
+                }
+            }
+        }
+
+        // Gold savings scheme balance.
+        $schemeAmount = (float) $request->input('scheme_adjusted', 0);
+        if ($schemeAmount > 0) {
+            $scheme = $resolve(GoldScheme::class, $request->input('gold_scheme_id'));
+            if (! $scheme) {
+                $errors['gold_scheme_id'] = 'Select the gold scheme this adjustment is against.';
+            } elseif (! $customerId || (int) $scheme->customer_id !== $customerId) {
+                $errors['gold_scheme_id'] = 'The selected scheme does not belong to the billed customer.';
+            } elseif (! in_array($scheme->status, ['active', 'matured'], true)) {
+                $errors['gold_scheme_id'] = 'Only an active or matured scheme balance can be adjusted.';
+            } else {
+                $available = round((float) $scheme->total_paid - $consumed('gold_scheme_id', 'scheme_adjusted', $scheme->id), 2);
+                if ($schemeAmount > $available) {
+                    $errors['scheme_adjusted'] = 'Scheme adjustment exceeds the available scheme balance of ₹'.number_format(max(0, $available), 2).'.';
+                } else {
+                    $refs['gold_scheme_id'] = $scheme->id;
+                }
+            }
+        }
+
+        if ($errors !== []) {
+            throw ValidationException::withMessages($errors);
+        }
+
+        return $refs;
     }
 
     public function store(Request $request, JewelleryPriceCalculator $calculator)
@@ -120,6 +282,12 @@ class PosController extends Controller
             'items.*.inventory_item_id' => 'nullable|integer|distinct|exists:inventory_items,id',
             'payment_method' => 'required|in:upi,cash,card,bank_transfer,bank',
             'paid_amount' => 'required|numeric|min:0',
+            'old_gold_deduction' => 'nullable|numeric|min:0',
+            'advance_adjusted' => 'nullable|numeric|min:0',
+            'scheme_adjusted' => 'nullable|numeric|min:0',
+            'old_gold_purchase_id' => 'nullable|integer',
+            'advance_custom_order_id' => 'nullable|integer',
+            'gold_scheme_id' => 'nullable|integer',
         ]);
 
         return DB::transaction(function () use ($request, $calculator) {
@@ -141,6 +309,11 @@ class PosController extends Controller
                     );
                 }
             }
+
+            // Settlement adjustments must consume a real, customer-owned
+            // record with enough remaining balance (rows locked so two
+            // parallel checkouts cannot spend the same balance twice).
+            $adjustmentRefs = $this->validatePosAdjustments($request, lock: true);
 
             $rateOverrides = [];
             $items = collect($request->input('items', []))->map(function ($item) use ($request, $canOverrideRate, &$rateOverrides) {
@@ -198,8 +371,11 @@ class PosController extends Controller
                 'igst_amount' => $calc['igst_amount'],
                 'round_off' => $calc['round_off'],
                 'old_gold_deduction' => $calc['old_gold_deduction'],
+                'old_gold_purchase_id' => $adjustmentRefs['old_gold_purchase_id'],
                 'advance_adjusted' => $calc['advance_adjusted'],
+                'advance_custom_order_id' => $adjustmentRefs['advance_custom_order_id'],
                 'scheme_adjusted' => $calc['scheme_adjusted'],
+                'gold_scheme_id' => $adjustmentRefs['gold_scheme_id'],
                 'grand_total' => $grandTotal,
                 'paid_amount' => $paidAmount,
                 'balance_due' => $balanceDue,
@@ -208,6 +384,12 @@ class PosController extends Controller
                     ->filter()->implode("\n") ?: null,
                 'billed_at' => now(),
             ]);
+
+            if ($adjustmentRefs['old_gold_purchase_id']) {
+                OldGoldPurchase::whereKey($adjustmentRefs['old_gold_purchase_id'])
+                    ->whereNull('invoice_id')
+                    ->update(['invoice_id' => $invoice->id]);
+            }
 
             foreach ($items as $idx => $rawItem) {
                 $ci = $calc['items'][$idx];
@@ -276,6 +458,7 @@ class PosController extends Controller
                         $customer->increment('loyalty_points', $earnedPoints);
                         LoyaltyTransaction::create([
                             'customer_id' => $customer->id,
+                            'user_id' => Auth::id(),
                             'points' => $earnedPoints,
                             'type' => 'earn',
                             'reference' => $invoiceNo,

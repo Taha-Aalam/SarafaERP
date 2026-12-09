@@ -8,6 +8,7 @@ use App\Models\LoyaltyTransaction;
 use App\Models\MarketingCampaign;
 use App\Services\AuditService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 
 class CustomerCrmController extends Controller
@@ -136,6 +137,34 @@ class CustomerCrmController extends Controller
             'description' => 'required|string',
         ]);
 
+        $actor = Auth::user();
+
+        // S3(b) caps for cashier/salesperson manual adjustments (config in
+        // config/sarafa.php). Manager/admin are exempt — the override path.
+        // Manual adjustments are the rows this action writes (no billing
+        // reference), gross points within the calendar day.
+        if (in_array($actor->role, ['cashier', 'salesperson'], true)) {
+            $perTxnCap = (int) config('sarafa.loyalty.manual_adjust_per_txn_cap', 1000);
+            $dailyCap = (int) config('sarafa.loyalty.manual_adjust_daily_cap', 5000);
+
+            if ($data['points'] > $perTxnCap) {
+                throw ValidationException::withMessages([
+                    'points' => "Manual loyalty adjustments are capped at {$perTxnCap} points per adjustment for your role.",
+                ]);
+            }
+
+            $adjustedToday = (int) LoyaltyTransaction::where('user_id', $actor->id)
+                ->whereNull('reference')
+                ->whereDate('created_at', today())
+                ->sum('points');
+
+            if ($adjustedToday + $data['points'] > $dailyCap) {
+                throw ValidationException::withMessages([
+                    'points' => "This would exceed the daily manual-adjustment cap of {$dailyCap} points ({$adjustedToday} already adjusted today). Ask a manager to make this adjustment.",
+                ]);
+            }
+        }
+
         if ($data['type'] === 'redeem') {
             if ($customer->loyalty_points < $data['points']) {
                 return back()->withErrors(['points' => 'Insufficient loyalty points.']);
@@ -147,6 +176,7 @@ class CustomerCrmController extends Controller
 
         LoyaltyTransaction::create([
             'customer_id' => $customer->id,
+            'user_id' => $actor->id,
             'points' => $data['points'],
             'type' => $data['type'],
             'description' => $data['description'],

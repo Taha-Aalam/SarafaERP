@@ -76,15 +76,20 @@ class User extends Authenticatable
      */
     protected static function rolePermissionMap(): array
     {
-        static $map = null;
-
-        if ($map === null) {
-            $map = RolePermission::all()
-                ->mapWithKeys(fn (RolePermission $row) => [
-                    $row->role => is_array($row->permissions) ? $row->permissions : [],
-                ])
-                ->all();
+        // Cached on the container (one load per request/app lifecycle)
+        // rather than a process-global static, which would leak stale
+        // permissions across test cases in a single PHPUnit process.
+        if (app()->bound('rolePermissionMap')) {
+            return app('rolePermissionMap');
         }
+
+        $map = RolePermission::all()
+            ->mapWithKeys(fn (RolePermission $row) => [
+                $row->role => is_array($row->permissions) ? $row->permissions : [],
+            ])
+            ->all();
+
+        app()->instance('rolePermissionMap', $map);
 
         return $map;
     }

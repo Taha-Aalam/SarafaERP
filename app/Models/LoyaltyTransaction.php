@@ -9,6 +9,7 @@ class LoyaltyTransaction extends Model
     /** @var array<int, string> */
     protected $fillable = [
         'customer_id',
+        'user_id',
         'points',
         'type',
         'reference',
