@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sign in — {{ $businessName ?? 'JewelERP' }}</title>
+    <title>Sign in — {{ $businessName ?? 'SarafaERP' }}</title>
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -13,7 +13,7 @@
         <div class="inline-flex w-10 h-10 rounded-lg bg-amber-400/10 items-center justify-center text-amber-400 mb-4">
             <x-icon name="mark" :size="20" />
         </div>
-        <h1 class="text-lg font-medium text-white">{{ $businessName ?? 'JewelERP' }}</h1>
+        <h1 class="text-lg font-medium text-white">{{ $businessName ?? 'SarafaERP' }}</h1>
         <p class="text-xs text-slate-400 mt-1">{{ $businessTagline ?? 'Jewellery suite' }}</p>
     </div>
 
@@ -34,7 +34,7 @@
             @csrf
             <div>
                 <label for="email" class="block text-xs font-medium text-slate-600 mb-2">Email address</label>
-                <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="email" placeholder="you@jewelerp.in" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 focus:border-amber-700 focus:outline-none">
+                <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="email" placeholder="you@sarafaerp.in" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 focus:border-amber-700 focus:outline-none">
             </div>
             <div>
                 <label for="password" class="block text-xs font-medium text-slate-600 mb-2">Password</label>

@@ -88,7 +88,7 @@
         </div>
 
         <div class="mt-6 pt-3 border-t border-slate-200 text-center text-xs text-slate-500">
-            Thank you for shopping with {{ $businessName ?? 'JewelERP' }}. BIS 100% Hallmarked Jewellery.
+            Thank you for shopping with {{ $businessName ?? 'SarafaERP' }}. BIS 100% Hallmarked Jewellery.
         </div>
     </div>
 </div>

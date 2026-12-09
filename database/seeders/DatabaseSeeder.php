@@ -46,7 +46,7 @@ class DatabaseSeeder extends Seeder
             'name' => 'Zaveri Bazaar Flagship',
             'code' => 'MUM-ZB',
             'phone' => '+91 22 2345 6789',
-            'email' => 'zb@jewelerp.in',
+            'email' => 'zb@sarafaerp.in',
             'address' => '142 Sheikh Memon Street, Zaveri Bazaar',
             'city' => 'Mumbai',
             'state' => 'Maharashtra',
@@ -58,7 +58,7 @@ class DatabaseSeeder extends Seeder
             'name' => 'Bandra West Boutique',
             'code' => 'MUM-BW',
             'phone' => '+91 22 2640 8899',
-            'email' => 'bandra@jewelerp.in',
+            'email' => 'bandra@sarafaerp.in',
             'address' => 'Turner Road, Bandra West',
             'city' => 'Mumbai',
             'state' => 'Maharashtra',
@@ -75,7 +75,7 @@ class DatabaseSeeder extends Seeder
         $admin = User::create([
             'branch_id' => $hq->id,
             'name' => 'Rajesh Zaveri',
-            'email' => 'admin@jewelerp.in',
+            'email' => 'admin@sarafaerp.in',
             'password' => Hash::make('password'),
             'role' => 'admin',
             'phone' => '9820011223',
@@ -87,7 +87,7 @@ class DatabaseSeeder extends Seeder
         $manager = User::create([
             'branch_id' => $hq->id,
             'name' => 'Meera Deshmukh',
-            'email' => 'manager@jewelerp.in',
+            'email' => 'manager@sarafaerp.in',
             'password' => Hash::make('password'),
             'role' => 'manager',
             'phone' => '9820011224',
@@ -98,7 +98,7 @@ class DatabaseSeeder extends Seeder
         $cashier = User::create([
             'branch_id' => $hq->id,
             'name' => 'Suresh Kulkarni',
-            'email' => 'cashier@jewelerp.in',
+            'email' => 'cashier@sarafaerp.in',
             'password' => Hash::make('password'),
             'role' => 'cashier',
             'phone' => '9820011225',
@@ -109,7 +109,7 @@ class DatabaseSeeder extends Seeder
         $sales1 = User::create([
             'branch_id' => $hq->id,
             'name' => 'Ananya Sharma',
-            'email' => 'ananya@jewelerp.in',
+            'email' => 'ananya@sarafaerp.in',
             'password' => Hash::make('password'),
             'role' => 'salesperson',
             'phone' => '9820011226',
@@ -122,7 +122,7 @@ class DatabaseSeeder extends Seeder
         $artisan = User::create([
             'branch_id' => $hq->id,
             'name' => 'Karigar Rahim Bhai',
-            'email' => 'rahim@jewelerp.in',
+            'email' => 'rahim@sarafaerp.in',
             'password' => Hash::make('password'),
             'role' => 'artisan',
             'phone' => '9820011227',
@@ -133,7 +133,7 @@ class DatabaseSeeder extends Seeder
         User::create([
             'branch_id' => $bandra->id,
             'name' => 'Vikram Kapoor',
-            'email' => 'vikram@jewelerp.in',
+            'email' => 'vikram@sarafaerp.in',
             'password' => Hash::make('password'),
             'role' => 'manager',
             'phone' => '9820011228',

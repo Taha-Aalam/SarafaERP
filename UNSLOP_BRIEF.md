@@ -1,4 +1,4 @@
-# Unslop rollout brief — JewelERP
+# Unslop rollout brief — SarafaERP
 
 ## Direction
 - **Product:** Back-office ERP for Indian jewellery showrooms and chains — billing, vault stock, bullion rates, CRM, karigar work, schemes and GST accounts.

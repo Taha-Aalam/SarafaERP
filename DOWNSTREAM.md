@@ -19,6 +19,11 @@ The code originates from `webotapp-academy/jewellery-software` and is used under
 
 ## Renamed files and surfaces
 
-Updated in the branding commit:
+Applied in the branding commit (`Branding: JewelERP → SarafaERP`), on top of the retained unslop tree:
 
-- Pending branding pass.
+- **Application name** `JewelERP` → `SarafaERP` in `.env.example`, `config/app.php`, `app/Providers/AppServiceProvider.php`, `app/Http/Controllers/SettingsController.php`, `resources/views/layouts/app.blade.php`, `resources/views/auth/login.blade.php`, `resources/views/inventory/labels.blade.php`, `resources/views/pos/invoice.blade.php`, `UNSLOP_BRIEF.md` (working doc, updated rather than left historical) and `README.md` (rewritten).
+- **Demo email domain** `@jewelerp.in` → `@sarafaerp.in` in `database/seeders/DatabaseSeeder.php`, `app/Http/Controllers/SettingsController.php`, `resources/views/auth/login.blade.php`, `tests/Feature/SarafaErpTest.php` and the rewritten `README.md`. The demo password remains `password`.
+- **Test identifier:** `tests/Feature/JewelleryErpTest.php` → `tests/Feature/SarafaErpTest.php`, class renamed to `SarafaErpTest`.
+- **Package metadata:** `composer.json` name → `sarafaerp/sarafaerp`; `package.json` name added as `sarafaerp`; `package-lock.json` root name → `sarafaerp`.
+- **In-app pointer:** the Laravel changelog link in `resources/views/welcome.blade.php` was removed; no upstream or old-fork link remains in any view or public asset.
+- `LICENSE` added with MIT provenance text. `AGENTS.md` and `CLAUDE.md` required no change: they contain no upstream or old-fork references.
