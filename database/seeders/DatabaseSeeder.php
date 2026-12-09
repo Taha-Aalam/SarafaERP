@@ -86,7 +86,7 @@ class DatabaseSeeder extends Seeder
 
         $manager = User::create([
             'branch_id' => $hq->id,
-            'name' => 'MeeraDeshmukh',
+            'name' => 'Meera Deshmukh',
             'email' => 'manager@jewelerp.in',
             'password' => Hash::make('password'),
             'role' => 'manager',

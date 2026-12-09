@@ -18,6 +18,8 @@
     },
     "dependencies": {
         "alpinejs": "^3.17.5",
-        "chart.js": "^4.6.1"
+        "chart.js": "^4.6.1",
+        "jsbarcode": "^3.12.3",
+        "qrcode": "^1.5.4"
     }
 }

@@ -1,46 +1,46 @@
 @extends('layouts.app')
 
-@section('header', 'Customer Profile — ' . $customer->name)
+@section('header', 'Customer — ' . $customer->name)
 
 @section('content')
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
     <div class="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
         <div>
             <div class="text-xs text-slate-400">{{ $customer->customer_code }}</div>
-            <h2 class="text-lg font-bold text-slate-900">{{ $customer->name }}</h2>
+            <h2 class="text-lg font-medium text-slate-900">{{ $customer->name }}</h2>
             <div class="text-xs text-slate-600 mt-1">{{ $customer->phone }} · {{ $customer->email }}</div>
             <div class="text-xs text-slate-500 mt-1">{{ $customer->address }}</div>
-            <div class="mt-2 inline-block px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold uppercase">{{ $customer->group_tier }} Member</div>
+            <div class="mt-2 font-mono text-xs text-slate-500">{{ $customer->group_tier }} member</div>
         </div>
 
         <div class="border-t border-slate-100 pt-3 text-xs space-y-1">
             <div><span class="text-slate-500">PAN:</span> {{ $customer->pan_number ?? '-' }}</div>
             <div><span class="text-slate-500">DOB:</span> {{ $customer->dob?->format('d M Y') ?? '-' }}</div>
             <div><span class="text-slate-500">Anniversary:</span> {{ $customer->anniversary?->format('d M Y') ?? '-' }}</div>
-            <div><span class="text-slate-500">Loyalty Points:</span> <strong class="text-emerald-700">{{ $customer->loyalty_points }}</strong></div>
+            <div><span class="text-slate-500">Loyalty points:</span> <strong class="text-emerald-700">{{ $customer->loyalty_points }}</strong></div>
             <div><span class="text-slate-500">Outstanding:</span> <strong class="text-rose-600">₹{{ number_format($customer->outstanding_balance, 2) }}</strong></div>
         </div>
 
         <form action="{{ route('crm.loyalty', $customer) }}" method="POST" class="border-t border-slate-100 pt-3 space-y-2 text-xs">
             @csrf
-            <div class="font-semibold text-slate-700">Adjust / Redeem Loyalty Points</div>
+            <div class="font-medium text-slate-700">Adjust / redeem loyalty points</div>
             <div class="grid grid-cols-2 gap-2">
-                <select name="type" class="border border-slate-300 rounded-lg px-2 py-1.5">
-                    <option value="earn">Add Points</option>
-                    <option value="redeem">Redeem Points</option>
+                <select name="type" class="border border-slate-300 rounded-lg px-2 py-2">
+                    <option value="earn">Add points</option>
+                    <option value="redeem">Redeem points</option>
                 </select>
-                <input type="number" name="points" min="1" required placeholder="Points" class="border border-slate-300 rounded-lg px-2 py-1.5">
+                <input type="number" name="points" min="1" required placeholder="Points" class="border border-slate-300 rounded-lg px-2 py-2">
             </div>
-            <input type="text" name="description" required placeholder="Reason / Reference" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5">
-            <button class="w-full bg-slate-900 text-white py-1.5 rounded-lg font-semibold">Update Points</button>
+            <input type="text" name="description" required placeholder="Reason / reference" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+            <button class="w-full bg-slate-900 text-white py-2 rounded-lg font-medium">Update points</button>
         </form>
     </div>
 
     <div class="lg:col-span-2 space-y-6">
         <div class="bg-white rounded-xl border border-slate-200 p-5">
-            <h3 class="text-sm font-semibold text-slate-800 mb-3">Purchase History</h3>
+            <h3 class="text-sm font-medium text-slate-800 mb-3">Purchase history</h3>
             <table class="w-full text-xs">
-                <thead class="bg-slate-50 text-slate-500 uppercase">
+                <thead class="bg-slate-50 text-slate-500">
                     <tr><th class="px-2 py-2 text-left">Invoice</th><th class="px-2 py-2 text-left">Date</th><th class="px-2 py-2 text-right">Amount</th><th class="px-2 py-2 text-center">Status</th></tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -48,7 +48,7 @@
                         <tr>
                             <td class="px-2 py-2 font-medium"><a href="{{ route('pos.invoice', $inv) }}" class="text-amber-700 hover:underline">{{ $inv->invoice_no }}</a></td>
                             <td class="px-2 py-2">{{ $inv->billed_at->format('d M Y') }}</td>
-                            <td class="px-2 py-2 text-right font-semibold">₹{{ number_format($inv->grand_total, 2) }}</td>
+                            <td class="px-2 py-2 text-right font-medium">₹{{ number_format($inv->grand_total, 2) }}</td>
                             <td class="px-2 py-2 text-center">{{ ucfirst($inv->status) }}</td>
                         </tr>
                     @endforeach
@@ -57,12 +57,12 @@
         </div>
 
         <div class="bg-white rounded-xl border border-slate-200 p-5">
-            <h3 class="text-sm font-semibold text-slate-800 mb-3">Loyalty Ledger</h3>
-            <div class="space-y-1.5 text-xs">
+            <h3 class="text-sm font-medium text-slate-800 mb-3">Loyalty ledger</h3>
+            <div class="space-y-2 text-xs">
                 @foreach($customer->loyaltyTransactions as $lt)
                     <div class="flex justify-between border-b border-slate-100 pb-1">
                         <span>{{ $lt->description }} ({{ ucfirst($lt->type) }})</span>
-                        <span class="font-semibold {{ $lt->type === 'redeem' ? 'text-rose-600' : 'text-emerald-700' }}">{{ $lt->type === 'redeem' ? '-' : '+' }}{{ $lt->points }}</span>
+                        <span class="font-medium {{ $lt->type === 'redeem' ? 'text-rose-600' : 'text-emerald-700' }}">{{ $lt->type === 'redeem' ? '-' : '+' }}{{ $lt->points }}</span>
                     </div>
                 @endforeach
             </div>

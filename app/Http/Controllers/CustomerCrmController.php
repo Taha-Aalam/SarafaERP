@@ -31,11 +31,11 @@ class CustomerCrmController extends Controller
             foreach ($birthdays as $c) {
                 $days = $c->daysUntilEvent('birthday');
                 $nextDate = $c->nextEventDate('birthday');
-                $badge = $days === 0 ? 'Today!' : ($days === 1 ? 'Tomorrow (1 day)' : "In {$days} days");
+                $badge = $days === 0 ? 'Today' : ($days === 1 ? 'Tomorrow (1 day)' : "In {$days} days");
                 $eventsList->push([
                     'customer' => $c,
                     'type' => 'birthday',
-                    'icon' => '🎂',
+                    'icon' => 'cake',
                     'event_name' => 'Birthday',
                     'date' => $c->dob,
                     'next_date' => $nextDate,
@@ -50,11 +50,11 @@ class CustomerCrmController extends Controller
             foreach ($anniversaries as $c) {
                 $days = $c->daysUntilEvent('anniversary');
                 $nextDate = $c->nextEventDate('anniversary');
-                $badge = $days === 0 ? 'Today!' : ($days === 1 ? 'Tomorrow (1 day)' : "In {$days} days");
+                $badge = $days === 0 ? 'Today' : ($days === 1 ? 'Tomorrow (1 day)' : "In {$days} days");
                 $eventsList->push([
                     'customer' => $c,
                     'type' => 'anniversary',
-                    'icon' => '💍',
+                    'icon' => 'ring',
                     'event_name' => 'Anniversary',
                     'date' => $c->anniversary,
                     'next_date' => $nextDate,

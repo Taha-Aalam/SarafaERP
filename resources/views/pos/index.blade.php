@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('header', 'Jewellery POS & Advanced Price Calculation Engine')
+@section('header', 'Jewellery POS & price calculation')
 
 @section('content')
 <div x-data="jewelleryPos()" class="grid grid-cols-1 xl:grid-cols-3 gap-6">
@@ -9,11 +9,11 @@
         <div class="bg-white rounded-xl border border-slate-200 p-4">
             <div class="flex flex-wrap items-center gap-3">
                 <div class="flex-1 min-w-[240px]">
-                    <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Scan Barcode / Search Piece (Item Code, HUID, Name)</label>
-                    <input type="text" x-model="search" @keydown.enter.prevent="addFirstMatch()" placeholder="Scan barcode e.g. 890100000001 or type 'Ring'..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                    <label class="block text-xs font-medium text-slate-500 mb-1">Scan barcode / search piece (item code, HUID, name)</label>
+                    <input type="text" x-model="search" @keydown.enter.prevent="addFirstMatch()" placeholder="Barcode or piece" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
                 </div>
                 <div class="w-48">
-                    <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Branch</label>
+                    <label class="block text-xs font-medium text-slate-500 mb-1">Branch</label>
                     <select x-model="branchId" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
                         @foreach($branches as $b)
                             <option value="{{ $b->id }}">{{ $b->name }}</option>
@@ -25,12 +25,12 @@
             <!-- Quick Pick Grid -->
             <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 max-h-52 overflow-y-auto">
                 <template x-for="item in filteredCatalog()" :key="item.id">
-                    <button type="button" @click="addItem(item)" class="text-left p-2.5 rounded-lg border border-slate-200 hover:border-amber-400 hover:bg-amber-50/50 transition">
+                    <button type="button" @click="addItem(item)" class="text-left p-2 rounded-lg border border-slate-200 hover:border-amber-400 hover:bg-amber-50/50 transition-colors">
                         <div class="flex justify-between items-start gap-1">
-                            <span class="text-xs font-bold text-slate-800 truncate" x-text="item.name"></span>
-                            <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold" x-text="item.purity"></span>
+                            <span class="text-xs font-medium text-slate-800 truncate" x-text="item.name"></span>
+                            <span class="text-xs px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-medium" x-text="item.purity"></span>
                         </div>
-                        <div class="text-[11px] text-slate-500 mt-1">
+                        <div class="text-xs text-slate-500 mt-1">
                             <span x-text="item.item_code"></span> · Net: <span x-text="item.net_weight.toFixed(3)"></span>g · ₹<span x-text="item.metal_rate"></span>/g
                         </div>
                     </button>
@@ -41,15 +41,15 @@
         <!-- Cart Table -->
         <div class="bg-white rounded-xl border border-slate-200 p-4">
             <div class="flex items-center justify-between mb-3">
-                <h2 class="text-sm font-semibold text-slate-800">Billing Items (<span x-text="cart.length"></span>)</h2>
-                <button type="button" @click="addCustomItem()" class="text-xs text-amber-700 font-semibold hover:underline">+ Add Manual Item</button>
+                <h2 class="text-sm font-medium text-slate-800">Billing items (<span x-text="cart.length"></span>)</h2>
+                <button type="button" @click="addCustomItem()" class="text-xs text-amber-700 font-medium hover:underline">+ Add manual item</button>
             </div>
 
             <div class="space-y-3" x-show="cart.length > 0">
                 <template x-for="(row, idx) in cart" :key="idx">
                     <div class="border border-slate-200 rounded-lg p-3 bg-slate-50/50">
                         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                            <div class="font-semibold text-sm text-slate-900" x-text="row.product_name"></div>
+                            <div class="font-medium text-sm text-slate-900" x-text="row.product_name"></div>
                             <button type="button" @click="cart.splice(idx, 1)" class="text-xs text-rose-600 hover:underline">Remove</button>
                         </div>
                         <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2 text-xs">
@@ -62,15 +62,15 @@
                                 <input type="number" step="0.001" x-model.number="row.stone_weight" @input="row.net_weight = Math.max(0, +(row.gross_weight - row.stone_weight).toFixed(3))" class="w-full border rounded px-2 py-1 bg-white">
                             </div>
                             <div>
-                                <label class="text-slate-500">Net Wt (g)</label>
-                                <input type="number" step="0.001" x-model.number="row.net_weight" class="w-full border rounded px-2 py-1 bg-white font-semibold">
+                                <label class="text-slate-500">Net wt (g)</label>
+                                <input type="number" step="0.001" x-model.number="row.net_weight" class="w-full border rounded px-2 py-1 bg-white font-medium">
                             </div>
                             <div>
                                 <label class="text-slate-500">Rate (₹/g)</label>
                                 <input type="number" step="0.01" x-model.number="row.metal_rate" class="w-full border rounded px-2 py-1 bg-white">
                             </div>
                             <div>
-                                <label class="text-slate-500">Making Type</label>
+                                <label class="text-slate-500">Making type</label>
                                 <select x-model="row.making_charge_type" class="w-full border rounded px-2 py-1 bg-white">
                                     <option value="per_gram">₹/Gram</option>
                                     <option value="percentage">% of Gold</option>
@@ -78,7 +78,7 @@
                                 </select>
                             </div>
                             <div>
-                                <label class="text-slate-500">Making Val</label>
+                                <label class="text-slate-500">Making val</label>
                                 <input type="number" step="0.01" x-model.number="row.making_charge_rate" class="w-full border rounded px-2 py-1 bg-white">
                             </div>
                             <div>
@@ -102,8 +102,8 @@
                                 <input type="number" step="1" x-model.number="row.discount" class="w-full border rounded px-2 py-1 bg-white">
                             </div>
                             <div class="flex flex-col justify-end">
-                                <div class="text-[11px] text-slate-500">Line Total (incl. GST)</div>
-                                <div class="font-bold text-amber-700 text-sm">₹<span x-text="calcItem(row).line_total.toLocaleString('en-IN', {minimumFractionDigits: 2})"></span></div>
+                                <div class="text-xs text-slate-500">Line total (incl. GST)</div>
+                                <div class="font-medium text-amber-700 text-sm">₹<span x-text="calcItem(row).line_total.toLocaleString('en-IN', {minimumFractionDigits: 2})"></span></div>
                             </div>
                         </div>
                     </div>
@@ -117,7 +117,7 @@
 
     <!-- Right Column: Customer, Adjustments, Payment & Checkout -->
     <div class="bg-white rounded-xl border border-slate-200 p-5 space-y-4 h-fit">
-        <h2 class="text-base font-semibold text-slate-800 border-b border-slate-100 pb-2">Checkout & Settlement</h2>
+        <h2 class="text-base font-medium text-slate-800 border-b border-slate-100 pb-2">Checkout & settlement</h2>
 
         <form action="{{ route('pos.store') }}" method="POST" @submit="prepareSubmit($event)">
             @csrf
@@ -127,7 +127,7 @@
                 <div>
                     <label class="block text-xs font-medium text-slate-600 mb-1">Customer</label>
                     <select name="customer_id" x-model="customerId" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
-                        <option value="">Walk-in Customer</option>
+                        <option value="">Walk-in customer</option>
                         @foreach($customers as $c)
                             <option value="{{ $c->id }}">{{ $c->name }} ({{ $c->phone }}) — {{ strtoupper($c->group_tier) }}</option>
                         @endforeach
@@ -137,87 +137,87 @@
                 <div class="grid grid-cols-2 gap-2">
                     <div>
                         <label class="block text-xs font-medium text-slate-600 mb-1">Salesperson</label>
-                        <select name="salesperson_id" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-xs">
+                        <select name="salesperson_id" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs">
                             @foreach($salespersons as $sp)
                                 <option value="{{ $sp->id }}">{{ $sp->name }}</option>
                             @endforeach
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-slate-600 mb-1">Bill Type</label>
-                        <select name="invoice_type" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-xs">
-                            <option value="sale">Tax Invoice (Sale)</option>
-                            <option value="credit">Credit Sale</option>
-                            <option value="estimate">Estimate / Quotation</option>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Bill type</label>
+                        <select name="invoice_type" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs">
+                            <option value="sale">Tax invoice (sale)</option>
+                            <option value="credit">Credit sale</option>
+                            <option value="estimate">Estimate / quotation</option>
                         </select>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-2 gap-2">
                     <div>
-                        <label class="block text-xs font-medium text-slate-600 mb-1">GST Mode</label>
-                        <select name="gst_type" x-model="gstType" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-xs">
-                            <option value="intra">Intra-State (CGST + SGST)</option>
-                            <option value="inter">Inter-State (IGST)</option>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">GST mode</label>
+                        <select name="gst_type" x-model="gstType" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs">
+                            <option value="intra">Intra-state (CGST + SGST)</option>
+                            <option value="inter">Inter-state (IGST)</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-slate-600 mb-1">Invoice Discount (₹)</label>
-                        <input type="number" step="1" name="discount_amount" x-model.number="discountAmount" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm">
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Invoice discount (₹)</label>
+                        <input type="number" step="1" name="discount_amount" x-model.number="discountAmount" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
                     </div>
                 </div>
 
                 <div class="grid grid-cols-3 gap-2">
                     <div>
-                        <label class="block text-[11px] font-medium text-slate-600 mb-1">Old Gold ₹</label>
-                        <input type="number" step="1" name="old_gold_deduction" x-model.number="oldGoldDeduction" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs">
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Old gold ₹</label>
+                        <input type="number" step="1" name="old_gold_deduction" x-model.number="oldGoldDeduction" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-xs">
                     </div>
                     <div>
-                        <label class="block text-[11px] font-medium text-slate-600 mb-1">Advance ₹</label>
-                        <input type="number" step="1" name="advance_adjusted" x-model.number="advanceAdjusted" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs">
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Advance ₹</label>
+                        <input type="number" step="1" name="advance_adjusted" x-model.number="advanceAdjusted" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-xs">
                     </div>
                     <div>
-                        <label class="block text-[11px] font-medium text-slate-600 mb-1">Scheme ₹</label>
-                        <input type="number" step="1" name="scheme_adjusted" x-model.number="schemeAdjusted" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs">
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Scheme ₹</label>
+                        <input type="number" step="1" name="scheme_adjusted" x-model.number="schemeAdjusted" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-xs">
                     </div>
                 </div>
 
                 <!-- Summary Box -->
-                <div class="bg-slate-900 text-slate-100 rounded-xl p-4 space-y-1.5 text-xs">
-                    <div class="flex justify-between"><span>Taxable Subtotal</span><span>₹<span x-text="totals().subtotal.toFixed(2)"></span></span></div>
-                    <div class="flex justify-between text-slate-300"><span>Making Charges</span><span>₹<span x-text="totals().makingTotal.toFixed(2)"></span></span></div>
+                <div class="bg-slate-900 text-slate-100 rounded-xl p-4 space-y-2 text-xs">
+                    <div class="flex justify-between"><span>Taxable subtotal</span><span>₹<span x-text="totals().subtotal.toFixed(2)"></span></span></div>
+                    <div class="flex justify-between text-slate-300"><span>Making charges</span><span>₹<span x-text="totals().makingTotal.toFixed(2)"></span></span></div>
                     <div class="flex justify-between text-slate-300" x-show="gstType === 'intra'"><span>CGST (1.5%) + SGST (1.5%)</span><span>₹<span x-text="totals().gstTotal.toFixed(2)"></span></span></div>
                     <div class="flex justify-between text-slate-300" x-show="gstType === 'inter'"><span>IGST (3%)</span><span>₹<span x-text="totals().gstTotal.toFixed(2)"></span></span></div>
-                    <div class="flex justify-between text-amber-300" x-show="oldGoldDeduction > 0"><span>Old Gold Adjusted</span><span>- ₹<span x-text="oldGoldDeduction.toFixed(2)"></span></span></div>
-                    <div class="flex justify-between text-base font-bold text-amber-400 border-t border-slate-700 pt-2 mt-2">
-                        <span>Net Payable</span>
+                    <div class="flex justify-between text-amber-300" x-show="oldGoldDeduction > 0"><span>Old gold adjusted</span><span>- ₹<span x-text="oldGoldDeduction.toFixed(2)"></span></span></div>
+                    <div class="flex justify-between text-base font-medium text-amber-400 border-t border-slate-700 pt-2 mt-2">
+                        <span>Net payable</span>
                         <span>₹<span x-text="totals().grandTotal.toLocaleString('en-IN', {minimumFractionDigits: 2})"></span></span>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-2 gap-2">
                     <div>
-                        <label class="block text-xs font-medium text-slate-600 mb-1">Payment Mode</label>
-                        <select name="payment_method" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-xs">
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Payment mode</label>
+                        <select name="payment_method" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs">
                             <option value="upi">UPI</option>
                             <option value="cash">Cash</option>
                             <option value="card">Card</option>
-                            <option value="bank_transfer">Bank Transfer</option>
+                            <option value="bank_transfer">Bank transfer</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-slate-600 mb-1">Paid Amount (₹)</label>
-                        <input type="number" step="0.01" name="paid_amount" x-model.number="paidAmount" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm font-semibold">
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Paid amount (₹)</label>
+                        <input type="number" step="0.01" name="paid_amount" x-model.number="paidAmount" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-medium">
                     </div>
                 </div>
 
-                <input type="text" name="payment_reference" placeholder="UPI / Card /UTR Reference (optional)" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-xs">
+                <input type="text" name="payment_reference" placeholder="UPI / card /UTR reference (optional)" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs">
 
                 <!-- Hidden serialized items -->
                 <div id="pos-hidden-items"></div>
 
-                <button type="submit" :disabled="cart.length === 0" class="w-full bg-amber-600 hover:bg-amber-700 disabled:opacity-40 text-white font-semibold py-2.5 rounded-lg text-sm transition">
-                    Generate Invoice & Print
+                <button type="submit" :disabled="cart.length === 0" class="w-full bg-amber-700 hover:bg-amber-800 disabled:opacity-40 text-white font-medium py-3 rounded-lg text-sm transition-colors">
+                    Generate invoice & print
                 </button>
             </div>
         </form>
