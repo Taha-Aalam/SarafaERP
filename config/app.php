@@ -43,6 +43,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Demo Login
+    |--------------------------------------------------------------------------
+    |
+    | Enables the one-click demo login panel on the login page (public demo
+    | instances only). Defaults to off; while disabled the panel does not
+    | render and the demo-login route aborts with a 404 response.
+    |
+    */
+
+    'demo_login_enabled' => (bool) env('DEMO_LOGIN_ENABLED', false),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application URL
     |--------------------------------------------------------------------------
     |

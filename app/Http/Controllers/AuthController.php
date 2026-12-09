@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\LoginHistory;
+use App\Models\User;
 use App\Services\AuditService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 
@@ -16,7 +18,35 @@ class AuthController extends Controller
         if (Auth::check()) {
             return redirect()->route('dashboard');
         }
-        return view('auth.login');
+
+        $demoUsers = collect();
+
+        if (config('app.demo_login_enabled', false)) {
+            $demoUsers = User::query()
+                ->where('email', 'like', '%@sarafaerp.in')
+                ->with('branch')
+                ->orderBy('role')
+                ->orderBy('name')
+                ->get();
+        }
+
+        return view('auth.login', [
+            'demoUsers' => $demoUsers,
+        ]);
+    }
+
+    public function demoLogin(Request $request, User $user)
+    {
+        abort_unless(config('app.demo_login_enabled', false), 404);
+
+        abort_unless(Str::endsWith(Str::lower($user->email), '@sarafaerp.in'), 403);
+
+        Auth::login($user);
+        $request->session()->regenerate();
+
+        Log::info('Demo login for '.$user->email.' at '.now()->toDateTimeString());
+
+        return redirect()->route('dashboard');
     }
 
     public function login(Request $request)
