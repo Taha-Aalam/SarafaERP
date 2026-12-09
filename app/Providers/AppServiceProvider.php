@@ -23,13 +23,13 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         View::composer('*', function ($view) {
-            $businessName = 'SarafaERP';
-            $tagline = 'Jewellery Suite';
+            $businessName = (string) config('brand.name');
+            $tagline = (string) config('brand.tagline');
 
             if (Schema::hasTable('settings')) {
                 try {
-                    $businessName = Setting::get('business_name', 'SarafaERP') ?: 'SarafaERP';
-                    $tagline = Setting::get('tagline', 'Jewellery Suite') ?: 'Jewellery Suite';
+                    $businessName = Setting::get('business_name', $businessName) ?: $businessName;
+                    $tagline = Setting::get('tagline', $tagline) ?: $tagline;
                 } catch (\Throwable) {
                     // fallback
                 }

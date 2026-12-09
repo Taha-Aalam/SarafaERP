@@ -1,0 +1,180 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1680 1296" width="1680" height="1296" font-family="Instrument Sans, Inter, Helvetica, Arial, sans-serif">
+<rect width="1680" height="1296" fill="#0A0E13"/>
+<defs>
+<symbol id="mark" viewBox="0 0 100 100">
+<path d="M73 27 C61 13 35 15 30 32 C26 46 39 52 52 57 C66 63 75 69 71 84 C68 100 33 97 25 76" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round"/>
+<rect x="56" y="47.5" width="30" height="5" rx="2.5" fill="#B45309"/>
+<circle cx="73" cy="27" r="5.5" fill="#B45309"/>
+</symbol>
+<pattern id="halftone" width="11" height="11" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r="1.3" fill="#FFFFFF" opacity="0.16"/></pattern>
+<pattern id="gridp" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#0F172A" stroke-opacity="0.10" stroke-width="1"/></pattern>
+<radialGradient id="velvet" cx="38%" cy="30%" r="85%">
+<stop offset="0%" stop-color="#1E293B"/><stop offset="55%" stop-color="#0F172A"/><stop offset="100%" stop-color="#020617"/>
+</radialGradient>
+<linearGradient id="goldline" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0%" stop-color="#F59E0B"/><stop offset="50%" stop-color="#B45309"/><stop offset="100%" stop-color="#FDE68A"/>
+</linearGradient>
+</defs>
+<rect x="48" y="48" width="512" height="384" rx="18" fill="#0B1120"/>
+<text x="70" y="412" font-family="ui-monospace, Menlo, monospace" font-size="12" letter-spacing="2" fill="#94A3B8">Logo cover</text>
+<text x="538" y="412" text-anchor="end" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#94A3B8">01</text>
+<use href="#mark" x="219" y="110" width="170" height="170" style="color:#F8FAFC"/>
+<text x="304" y="340" text-anchor="middle" font-size="47" font-weight="600" fill="#F8FAFC">Sarafa<tspan fill="#64748B" font-weight="500">ERP</tspan></text>
+<text x="304" y="370" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="12" letter-spacing="3" fill="#D97706">JEWELLERY ERP</text>
+<rect x="584" y="48" width="512" height="384" rx="18" fill="#F8FAFC"/>
+<text x="606" y="412" font-family="ui-monospace, Menlo, monospace" font-size="12" letter-spacing="2" fill="#64748B">Logo construction</text>
+<text x="1074" y="412" text-anchor="end" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#64748B">02</text>
+<rect x="584" y="48" width="512" height="384" rx="18" fill="url(#gridp)"/>
+<use href="#mark" x="735" y="111" width="210" height="210" style="color:#0F172A"/>
+<line x1="735" y1="82" x2="735" y2="350" stroke="#B45309" stroke-width="1" stroke-dasharray="5 5" opacity="0.65"/>
+<line x1="945" y1="82" x2="945" y2="350" stroke="#B45309" stroke-width="1" stroke-dasharray="5 5" opacity="0.65"/>
+<line x1="654" y1="111" x2="1026" y2="111" stroke="#B45309" stroke-width="1" stroke-dasharray="5 5" opacity="0.65"/>
+<line x1="654" y1="321" x2="1026" y2="321" stroke="#B45309" stroke-width="1" stroke-dasharray="5 5" opacity="0.65"/>
+<circle cx="840" cy="216" r="128" fill="none" stroke="#B45309" stroke-width="1.4" stroke-dasharray="6 6" opacity="0.8"/>
+<circle cx="888" cy="168" r="17" fill="none" stroke="#B45309" stroke-width="1.6"/>
+<line x1="902" y1="156" x2="1038" y2="108" stroke="#B45309" stroke-width="1.2"/>
+<text x="1038" y="100" text-anchor="end" font-size="13" fill="#B45309" font-weight="600">HUID tag notch</text>
+<text x="840" y="374" text-anchor="middle" font-size="13.5" fill="#64748B">S of stacked ledger arcs · vault slit · tag hole</text>
+<rect x="1120" y="48" width="512" height="384" rx="18" fill="#E8EDF3"/>
+<text x="1142" y="412" font-family="ui-monospace, Menlo, monospace" font-size="12" letter-spacing="2" fill="#64748B">Digital application</text>
+<text x="1610" y="412" text-anchor="end" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#64748B">03</text>
+<rect x="1154" y="78" width="444" height="292" rx="12" fill="#FFFFFF"/>
+<rect x="1154" y="78" width="444" height="32" rx="12" fill="#F1F5F9"/><rect x="1154" y="96" width="444" height="14" fill="#F1F5F9"/>
+<circle cx="1172" cy="94" r="4.5" fill="#F87171"/>
+<circle cx="1190" cy="94" r="4.5" fill="#FBBF24"/>
+<circle cx="1208" cy="94" r="4.5" fill="#34D399"/>
+<rect x="1238" y="86" width="220" height="16" rx="8" fill="#E2E8F0"/>
+<text x="1250" y="98" font-family="ui-monospace, Menlo, monospace" font-size="10.5" fill="#64748B">sarafaerp.in</text>
+<rect x="1154" y="110" width="112" height="260" fill="#0F172A"/>
+<use href="#mark" x="1193" y="124" width="34" height="34" style="color:#F8FAFC"/>
+<text x="1210" y="180" text-anchor="middle" font-size="12.5" font-weight="600" fill="#F8FAFC">Sarafa<tspan fill="#94A3B8">ERP</tspan></text>
+<rect x="1176" y="202" width="68" height="10" rx="5" fill="#D97706" opacity="1"/>
+<rect x="1176" y="232" width="68" height="10" rx="5" fill="#475569" opacity="0.85"/>
+<rect x="1176" y="262" width="68" height="10" rx="5" fill="#475569" opacity="0.85"/>
+<rect x="1176" y="292" width="68" height="10" rx="5" fill="#475569" opacity="0.85"/>
+<rect x="1176" y="322" width="68" height="10" rx="5" fill="#475569" opacity="0.85"/>
+<text x="1292" y="154" font-size="12" fill="#64748B" letter-spacing="2.5">RATE BOARD</text>
+<text x="1292" y="186" font-size="15" font-weight="600" fill="#0F172A">Gold 24K</text>
+<text x="1292" y="224" font-size="33" font-weight="600" fill="#0F172A">&#8377;13,240<tspan font-size="15" fill="#64748B"> /g</tspan></text>
+<polyline points="1292,274 1352,260 1412,266 1472,246 1532,252 1566,234" fill="none" stroke="#B45309" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1292" y="294" width="116" height="32" rx="8" fill="#B45309"/>
+<text x="1350" y="315" text-anchor="middle" font-size="13.5" font-weight="600" fill="#FFFFFF">New bill</text>
+<rect x="1418" y="294" width="116" height="32" rx="8" fill="none" stroke="#E2E8F0"/>
+<text x="1476" y="315" text-anchor="middle" font-size="13.5" fill="#0F172A">Vault stock</text>
+<rect x="48" y="456" width="512" height="384" rx="18" fill="#0B1120"/>
+<text x="70" y="820" font-family="ui-monospace, Menlo, monospace" font-size="12" letter-spacing="2" fill="#94A3B8">Brand essence</text>
+<text x="538" y="820" text-anchor="end" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#94A3B8">04</text>
+<use href="#mark" x="88" y="496" width="44" height="44" style="color:#F8FAFC"/>
+<text x="86" y="624" font-size="54" font-weight="600" fill="#F8FAFC">Every <tspan fill="#D97706">gram</tspan>,</text>
+<text x="86" y="688" font-size="54" font-weight="600" fill="#F8FAFC">accounted for.</text>
+<rect x="88" y="718" width="52" height="4" rx="2" fill="#B45309"/>
+<text x="86" y="754" font-size="15" fill="#94A3B8">Vault to counter, one ledger.</text>
+<rect x="584" y="456" width="512" height="384" rx="18" fill="#F8FAFC"/>
+<text x="606" y="820" font-family="ui-monospace, Menlo, monospace" font-size="12" letter-spacing="2" fill="#64748B">Colour system</text>
+<text x="1074" y="820" text-anchor="end" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#64748B">05</text>
+<rect x="614" y="500" width="104" height="150" rx="12" fill="#020617"/>
+<text x="614" y="678" font-size="14" font-weight="600" fill="#0F172A">Slate 950</text>
+<text x="614" y="698" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#64748B">#020617</text>
+<rect x="730" y="500" width="104" height="150" rx="12" fill="#0F172A"/>
+<text x="730" y="678" font-size="14" font-weight="600" fill="#0F172A">Slate 900</text>
+<text x="730" y="698" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#64748B">#0F172A</text>
+<rect x="846" y="500" width="104" height="150" rx="12" fill="#E8EDF3" stroke="#E2E8F0"/>
+<text x="846" y="678" font-size="14" font-weight="600" fill="#0F172A">Ivory</text>
+<text x="846" y="698" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#64748B">#F8FAFC</text>
+<rect x="962" y="500" width="104" height="150" rx="12" fill="#B45309"/>
+<text x="962" y="678" font-size="14" font-weight="600" fill="#0F172A">Amber 700</text>
+<text x="962" y="698" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#64748B">#B45309</text>
+<rect x="614" y="718" width="222" height="44" rx="10" fill="#059669"/>
+<text x="630" y="746" font-size="14" font-weight="600" fill="#FFFFFF">Paid · Emerald</text>
+<rect x="848" y="718" width="218" height="44" rx="10" fill="#E11D48"/>
+<text x="864" y="746" font-size="14" font-weight="600" fill="#FFFFFF">Due · Rose</text>
+<rect x="1120" y="456" width="512" height="384" rx="18" fill="#F8FAFC"/>
+<text x="1142" y="820" font-family="ui-monospace, Menlo, monospace" font-size="12" letter-spacing="2" fill="#64748B">Typography</text>
+<text x="1610" y="820" text-anchor="end" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#64748B">06</text>
+<text x="1156" y="632" font-size="132" font-weight="600" fill="#0F172A">Aa</text>
+<text x="1372" y="606" font-size="20" font-weight="600" fill="#0F172A">Instrument Sans</text>
+<text x="1372" y="634" font-size="13.5" fill="#64748B">400 · 500 · 600 — tabular figures</text>
+<text x="1158" y="684" font-size="16" fill="#0F172A">Aa Bb Cc Dd Ee Ff Gg Hh</text>
+<text x="1158" y="710" font-size="16" fill="#64748B">0123456789 &#8377; / g · purities</text>
+<rect x="1158" y="728" width="248" height="34" rx="8" fill="#0F172A"/>
+<text x="1174" y="750" font-family="ui-monospace, Menlo, monospace" font-size="14" fill="#FDE68A">HUID IN-916-0421</text>
+<rect x="48" y="864" width="512" height="384" rx="18" fill="#E8EDF3"/>
+<text x="70" y="1228" font-family="ui-monospace, Menlo, monospace" font-size="12" letter-spacing="2" fill="#64748B">Physical application</text>
+<text x="538" y="1228" text-anchor="end" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#64748B">07</text>
+<g transform="rotate(3 408 1050)"><rect x="298" y="920" width="220" height="262" rx="10" fill="#FFFFFF"/><rect x="298" y="920" width="220" height="10" fill="#B45309"/>
+<use href="#mark" x="316" y="944" width="30" height="30" style="color:#0F172A"/>
+<text x="354" y="964" font-size="15" font-weight="600" fill="#0F172A">SarafaERP</text>
+<rect x="318" y="998" width="180" height="9" rx="4.5" fill="#E2E8F0"/>
+<rect x="318" y="1028" width="150" height="9" rx="4.5" fill="#E2E8F0"/>
+<rect x="318" y="1058" width="168" height="9" rx="4.5" fill="#E2E8F0"/>
+<rect x="318" y="1088" width="120" height="9" rx="4.5" fill="#E2E8F0"/>
+<text x="318" y="1158" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#64748B">INV-2026-0814</text></g>
+<g transform="rotate(-8 195 1070)"><rect x="100" y="950" width="190" height="238" rx="12" fill="#FFFFFF" stroke="#E2E8F0"/>
+<circle cx="195" cy="974" r="8" fill="none" stroke="#B45309" stroke-width="4"/>
+<use href="#mark" x="170" y="996" width="50" height="50" style="color:#0F172A"/>
+<text x="195" y="1078" text-anchor="middle" font-size="14" font-weight="600" fill="#0F172A">BIS HUID</text>
+<text x="195" y="1102" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="13" fill="#B45309">IN-916-0421</text>
+<rect x="130" y="1126" width="6" height="30" fill="#0F172A"/>
+<rect x="141" y="1126" width="4" height="22" fill="#0F172A"/>
+<rect x="152" y="1126" width="4" height="22" fill="#0F172A"/>
+<rect x="163" y="1126" width="6" height="30" fill="#0F172A"/>
+<rect x="174" y="1126" width="4" height="22" fill="#0F172A"/>
+<rect x="185" y="1126" width="4" height="22" fill="#0F172A"/>
+<rect x="196" y="1126" width="6" height="30" fill="#0F172A"/>
+<rect x="207" y="1126" width="4" height="22" fill="#0F172A"/>
+<rect x="218" y="1126" width="4" height="22" fill="#0F172A"/>
+<rect x="229" y="1126" width="6" height="30" fill="#0F172A"/>
+<rect x="240" y="1126" width="4" height="22" fill="#0F172A"/>
+<rect x="251" y="1126" width="4" height="22" fill="#0F172A"/>
+<text x="195" y="1174" text-anchor="middle" font-size="11" fill="#64748B">22K · 8.40 g</text></g>
+<path d="M195,944 C220,906 280,916 324,956" fill="none" stroke="#B45309" stroke-width="2.5"/>
+<rect x="584" y="864" width="512" height="384" rx="18" fill="#0B1120"/>
+<text x="606" y="1228" font-family="ui-monospace, Menlo, monospace" font-size="12" letter-spacing="2" fill="#94A3B8">Image direction</text>
+<text x="1074" y="1228" text-anchor="end" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#94A3B8">08</text>
+<rect x="584" y="864" width="512" height="384" rx="18" fill="url(#velvet)"/>
+<rect x="584" y="864" width="512" height="384" rx="18" fill="url(#halftone)"/>
+<path d="M724,1014 A116,116 0 0 0 956,1014" fill="none" stroke="url(#goldline)" stroke-width="3" opacity="0.95"/>
+<circle cx="935.0" cy="1080.5" r="4.5" fill="#FDE68A" opacity="0.95"/>
+<circle cx="883.5" cy="1121.6" r="4.5" fill="#FDE68A" opacity="0.95"/>
+<circle cx="796.5" cy="1121.6" r="4.5" fill="#FDE68A" opacity="0.95"/>
+<circle cx="745.0" cy="1080.5" r="4.5" fill="#FDE68A" opacity="0.95"/>
+<path d="M748,1014 A92,92 0 0 0 932,1014" fill="none" stroke="url(#goldline)" stroke-width="2.5" opacity="0.8"/>
+<circle cx="915.4" cy="1066.8" r="4.5" fill="#FDE68A" opacity="0.8"/>
+<circle cx="874.5" cy="1099.3" r="4.5" fill="#FDE68A" opacity="0.8"/>
+<circle cx="805.5" cy="1099.3" r="4.5" fill="#FDE68A" opacity="0.8"/>
+<circle cx="764.6" cy="1066.8" r="4.5" fill="#FDE68A" opacity="0.8"/>
+<path d="M772,1014 A68,68 0 0 0 908,1014" fill="none" stroke="url(#goldline)" stroke-width="2" opacity="0.6"/>
+<circle cx="895.7" cy="1053.0" r="4.5" fill="#FDE68A" opacity="0.6"/>
+<circle cx="865.5" cy="1077.0" r="4.5" fill="#FDE68A" opacity="0.6"/>
+<circle cx="814.5" cy="1077.0" r="4.5" fill="#FDE68A" opacity="0.6"/>
+<circle cx="784.3" cy="1053.0" r="4.5" fill="#FDE68A" opacity="0.6"/>
+<circle cx="840" cy="1100" r="12" fill="none" stroke="url(#goldline)" stroke-width="3"/>
+<rect x="837.5" y="1066" width="5" height="22" rx="2.5" fill="url(#goldline)"/>
+<text x="622" y="1166" font-size="17" font-weight="600" fill="#F8FAFC">Velvet tray · brass weights · vault light</text>
+<text x="622" y="1190" font-size="13.5" fill="#94A3B8">Halftone print treatment, gold on deep slate</text>
+<rect x="1120" y="864" width="512" height="384" rx="18" fill="#0B1120"/>
+<text x="1142" y="1228" font-family="ui-monospace, Menlo, monospace" font-size="12" letter-spacing="2" fill="#94A3B8">System detail</text>
+<text x="1610" y="1228" text-anchor="end" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#94A3B8">09</text>
+<rect x="1154" y="904" width="444" height="46" rx="10" fill="#0F172A" stroke="#1E293B"/>
+<circle cx="1178" cy="927" r="5" fill="#D97706"/>
+<text x="1194" y="932" font-family="ui-monospace, Menlo, monospace" font-size="14" fill="#F8FAFC">GOLD 24K  &#8377;13,240/g</text>
+<text x="1580" y="932" text-anchor="end" font-family="ui-monospace, Menlo, monospace" font-size="13" fill="#94A3B8">SILVER &#8377;118/g</text>
+<rect x="1154" y="972" width="132" height="38" rx="9" fill="#059669"/>
+<text x="1220" y="997" text-anchor="middle" font-size="14.5" font-weight="600" fill="#FFFFFF">Paid</text>
+<rect x="1300" y="972" width="132" height="38" rx="9" fill="#E11D48"/>
+<text x="1366" y="997" text-anchor="middle" font-size="14.5" font-weight="600" fill="#FFFFFF">Due</text>
+<rect x="1446" y="972" width="132" height="38" rx="9" fill="#B45309"/>
+<text x="1512" y="997" text-anchor="middle" font-size="14.5" font-weight="600" fill="#FFFFFF">New bill</text>
+<rect x="1154" y="1036" width="444" height="34" rx="8" fill="none" stroke="#263449"/>
+<rect x="1168" y="1047" width="58" height="12" rx="3" fill="#B45309" opacity="0.25"/>
+<text x="1240" y="1059" font-family="ui-monospace, Menlo, monospace" font-size="13.5" fill="#CBD5E1">HUID IN-916-0421</text>
+<text x="1580" y="1059" text-anchor="end" font-size="13" fill="#64748B">&#8594;</text>
+<rect x="1154" y="1080" width="444" height="34" rx="8" fill="none" stroke="#263449"/>
+<rect x="1168" y="1091" width="58" height="12" rx="3" fill="#B45309" opacity="0.25"/>
+<text x="1240" y="1103" font-family="ui-monospace, Menlo, monospace" font-size="13.5" fill="#CBD5E1">INV-2026-0814</text>
+<text x="1580" y="1103" text-anchor="end" font-size="13" fill="#64748B">&#8594;</text>
+<rect x="1154" y="1124" width="444" height="34" rx="8" fill="none" stroke="#263449"/>
+<rect x="1168" y="1135" width="58" height="12" rx="3" fill="#B45309" opacity="0.25"/>
+<text x="1240" y="1147" font-family="ui-monospace, Menlo, monospace" font-size="13.5" fill="#CBD5E1">GSTIN 27AAKCS…</text>
+<text x="1580" y="1147" text-anchor="end" font-size="13" fill="#64748B">&#8594;</text>
+</svg>

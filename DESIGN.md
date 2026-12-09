@@ -2,6 +2,14 @@
 
 Source of truth for passes is `UNSLOP_BRIEF.md`; this document records the implemented system so audits can resolve it directly.
 
+## Brand
+
+- Mark: `x-brand-mark` (`components/brand-mark.blade.php`) — the “S” of stacked ledger arcs with an amber vault slit and HUID-tag dot. Two-colour, so it is kept out of the single-colour `x-icon` set; the old gem `mark` glyph is retired (a gem outline survives only as the generic `diamonds` nav icon).
+- Variants: `dark` (on slate grounds — ivory “S”, amber-400 accents) and `light` (on white/paper — slate-900 “S”, amber-700 accents). Decorative beside text: `aria-hidden="true"`.
+- Defaults live once in `config/brand.php` (`SarafaERP` / “Every gram, accounted for.”). The settings `business_name`/`tagline` values override them everywhere via the view composer in `AppServiceProvider`; a saved tenant value always wins.
+- Favicon set in `public/`: `favicon.svg` (small-size mark variant on a slate-900 tile) + `favicon-32x32.png`, `favicon-16x16.png`, `apple-touch-icon.png`; heads also carry `theme-color #0f172a`.
+- Print: invoice header carries the mark beside the business name (A4 also shows the tagline; 80mm thermal is mark + name only); HUID tags carry the small mark in their header row.
+
 ## Colour
 
 - Neutral ramp: Tailwind **slate** only (one cool-grey family, no warm/cool mixing). Page ground `slate-50`, surfaces white, hairlines `slate-200`, sidebar/ink ground `slate-900`/`slate-950`.

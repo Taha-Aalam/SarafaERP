@@ -16,7 +16,7 @@
             <!-- Business name and tagline -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <x-field name="business_name" label="Showroom or business name" :value="$settings['business_name']" required />
-                <x-field name="tagline" label="Brand tagline" :value="$settings['tagline']" />
+                <x-field name="tagline" label="Brand tagline" :value="$settings['tagline']" :hint="'Shown at sign-in and in the sidebar. Default: ' . config('brand.tagline')" />
             </div>
 
             <!-- Contact and legal -->

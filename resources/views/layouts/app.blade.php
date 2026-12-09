@@ -4,8 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('favicon-16x16.png') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}">
+    <meta name="theme-color" content="#0f172a">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'SarafaERP - Jewellery shop management')</title>
+    <title>@yield('title', config('brand.name') . ' - Jewellery shop management')</title>
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -17,12 +21,10 @@
     <!-- Sidebar -->
     <aside x-show="sidebarOpen" class="no-print fixed inset-y-0 left-0 z-40 w-64 bg-slate-900 text-slate-300 flex-shrink-0 flex flex-col border-r border-slate-800 lg:sticky lg:top-0 lg:h-[100dvh] lg:!flex">
         <div class="px-5 py-4 border-b border-slate-800 flex items-center gap-3">
-            <div class="w-9 h-9 rounded-lg bg-amber-400/10 flex items-center justify-center text-amber-400">
-                <x-icon name="mark" :size="18" />
-            </div>
-            <div class="min-w-0">
-                <div class="font-medium text-white truncate max-w-[150px]" title="{{ $businessName }}">{{ $businessName }}</div>
-                <div class="text-xs text-slate-400 truncate max-w-[150px]" title="{{ $businessTagline }}">{{ $businessTagline }}</div>
+            <x-brand-mark variant="dark" :size="36" class="text-white" />
+            <div class="min-w-0 flex-1">
+                <div class="font-medium text-white truncate" title="{{ $businessName }}">{{ $businessName }}</div>
+                <div class="text-xs text-slate-400" title="{{ $businessTagline }}">{{ $businessTagline }}</div>
             </div>
         </div>
 

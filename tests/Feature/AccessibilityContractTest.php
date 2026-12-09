@@ -74,6 +74,47 @@ class AccessibilityContractTest extends TestCase
             ->assertSee('favicon.svg', false);
     }
 
+    public function test_login_shows_new_brand_mark_and_tagline(): void
+    {
+        $this->get('/login')
+            ->assertOk()
+            ->assertSee('Every gram, accounted for.')
+            ->assertSee('viewBox="0 0 100 100"', false)
+            ->assertDontSee('M6 3h12l4 6-10 12', false);
+    }
+
+    public function test_shell_shows_new_brand_mark_and_tagline(): void
+    {
+        $admin = User::where('email', 'admin@sarafaerp.in')->firstOrFail();
+        $this->actingAs($admin);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Every gram, accounted for.')
+            ->assertSee('viewBox="0 0 100 100"', false)
+            ->assertDontSee('m9 3 2 6 1 12 1-12 2-6', false);
+    }
+
+    public function test_settings_defaults_to_new_tagline(): void
+    {
+        $admin = User::where('email', 'admin@sarafaerp.in')->firstOrFail();
+        $this->actingAs($admin);
+
+        $this->get('/settings')
+            ->assertOk()
+            ->assertSee('Every gram, accounted for.');
+    }
+
+    public function test_labels_show_brand_mark(): void
+    {
+        $admin = User::where('email', 'admin@sarafaerp.in')->firstOrFail();
+        $this->actingAs($admin);
+
+        $this->get('/inventory/labels')
+            ->assertOk()
+            ->assertSee('viewBox="0 0 100 100"', false);
+    }
+
     public function test_shell_has_skip_link_to_main_content(): void
     {
         $admin = User::where('email', 'admin@sarafaerp.in')->firstOrFail();

@@ -4,6 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('favicon-16x16.png') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}">
+    <meta name="theme-color" content="#0f172a">
     <title>Sign in - {{ $businessName ?? 'SarafaERP' }}</title>
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -11,11 +15,9 @@
 <body class="min-h-[100dvh] bg-slate-950 flex items-center justify-center p-6">
 <div class="w-full max-w-md bg-white rounded-xl border border-slate-200 overflow-hidden">
     <div class="bg-slate-900 px-6 py-6 text-center">
-        <div class="inline-flex w-10 h-10 rounded-lg bg-amber-400/10 items-center justify-center text-amber-400 mb-4">
-            <x-icon name="mark" :size="20" />
-        </div>
+        <x-brand-mark variant="dark" :size="44" class="text-white mb-4" />
         <h1 class="text-base font-medium text-white">{{ $businessName ?? 'SarafaERP' }}</h1>
-        <p class="text-xs text-slate-400 mt-1">{{ $businessTagline ?? 'Jewellery suite' }}</p>
+        <p class="text-xs text-slate-400 mt-1">{{ $businessTagline ?? config('brand.tagline') }}</p>
     </div>
 
     <div class="p-6">

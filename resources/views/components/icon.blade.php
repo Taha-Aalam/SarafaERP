@@ -1,6 +1,5 @@
 @php
     $paths = [
-        'mark' => '<path d="M6 3h12l4 6-10 12L2 9l4-6Z"/><path d="M2 9h20"/><path d="m9 3 2 6 1 12 1-12 2-6"/>',
         'dashboard' => '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
         'rates' => '<circle cx="12" cy="12" r="9"/><path d="M8 9h8M8 13h8M9 9l3 4 3-4M12 13v4"/>',
         'pos' => '<path d="M6 3h12a2 2 0 0 1 2 2v16l-3-2-3 2-3-2-3 2-3-2V5a2 2 0 0 1 2-2Z"/><path d="M9 8h6M9 12h6"/>',

@@ -12,7 +12,7 @@ Product UI. Design serves the task: the interface should disappear into billing,
 
 ## Character
 
-Exact, steady, unhurried - a counter ledger you would trust with someone's gold. The showroom counter and vault: brass weights, velvet trays, HUID tags, printed rate boards, rupee figures on receipts. Rich moments are functional only: the typeset live rate board and the 24K rate chart. The signature detail is a small mono HUID/tag code beside each piece.
+Exact, steady, unhurried - a counter ledger you would trust with someone's gold. Brand line: "Every gram, accounted for." The showroom counter and vault: brass weights, velvet trays, HUID tags, printed rate boards, rupee figures on receipts. Rich moments are functional only: the typeset live rate board and the 24K rate chart. The signature detail is a small mono HUID/tag code beside each piece.
 
 ## Decisions
 

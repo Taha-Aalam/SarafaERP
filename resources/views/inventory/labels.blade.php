@@ -13,7 +13,7 @@
         @foreach($items as $item)
             <div class="bg-white border-2 border-dashed border-slate-300 rounded-xl p-4 text-xs space-y-2">
                 <div class="flex justify-between items-center border-b border-slate-100 pb-1">
-                    <span class="font-medium text-slate-900">{{ strtoupper($businessName ?? 'SARAFERP') }}</span>
+                    <span class="flex items-center gap-1.5 font-medium text-slate-900"><x-brand-mark variant="light" :size="18" class="text-slate-900" />{{ strtoupper($businessName ?? 'SARAFAERP') }}</span>
                     <span class="px-2 py-1 rounded-md bg-slate-100 text-slate-700 font-medium text-xs">{{ $item->purity }} {{ $item->product->metal_type ?? '' }}</span>
                 </div>
                 <div class="font-medium text-slate-800 truncate">{{ $item->product->name ?? $item->item_code }}</div>

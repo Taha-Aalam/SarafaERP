@@ -11,8 +11,8 @@ class SettingsController extends Controller
     public function index()
     {
         $settings = [
-            'business_name' => Setting::get('business_name', 'SarafaERP Showroom'),
-            'tagline' => Setting::get('tagline', 'Fine Jewellery & Bullion Suite'),
+            'business_name' => Setting::get('business_name', (string) config('brand.name')),
+            'tagline' => Setting::get('tagline', (string) config('brand.tagline')),
             'phone' => Setting::get('phone', '+91 22 2345 6789'),
             'email' => Setting::get('email', 'contact@sarafaerp.in'),
             'address' => Setting::get('address', '142 Sheikh Memon Street, Zaveri Bazaar, Mumbai'),
