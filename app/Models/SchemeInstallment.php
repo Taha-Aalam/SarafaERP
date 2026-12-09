@@ -6,7 +6,17 @@ use Illuminate\Database\Eloquent\Model;
 
 class SchemeInstallment extends Model
 {
-    protected $guarded = ['id'];
+    /** @var array<int, string> */
+    protected $fillable = [
+        'gold_scheme_id',
+        'installment_no',
+        'amount',
+        'due_date',
+        'paid_date',
+        'method',
+        'receipt_no',
+        'status',
+    ];
 
     protected function casts(): array
     {
@@ -18,4 +28,3 @@ class SchemeInstallment extends Model
         return $this->belongsTo(GoldScheme::class, 'gold_scheme_id');
     }
 }
-

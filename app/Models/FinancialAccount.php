@@ -6,6 +6,11 @@ use Illuminate\Database\Eloquent\Model;
 
 class FinancialAccount extends Model
 {
-    protected $guarded = ['id'];
+    /** @var array<int, string> */
+    protected $fillable = [
+        'code',
+        'name',
+        'type',
+        'balance',
+    ];
 }
-

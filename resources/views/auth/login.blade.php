@@ -38,6 +38,7 @@
                     <input type="checkbox" name="remember" value="1" class="rounded-md border-slate-300 text-amber-700">
                     <span>Keep me signed in</span>
                 </label>
+                <a href="{{ route('password.request') }}" class="text-amber-800 hover:underline">Forgot password?</a>
             </div>
             <button type="submit" class="w-full bg-amber-700 hover:bg-amber-800 min-h-11 text-white font-medium py-3 rounded-lg text-sm transition-colors">Sign in</button>
         </form>

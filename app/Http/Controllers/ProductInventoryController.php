@@ -131,7 +131,9 @@ class ProductInventoryController extends Controller
         $diamondCharge = (float) ($data['diamond_charge'] ?? 0);
         $hallmarkCharge = (float) ($data['hallmark_charge'] ?? 45);
 
-        $nextNum = (InventoryItem::max('id') ?? 0) + 1;
+        // Item codes/barcodes are globally unique: sequence from the
+        // unscoped max, not the actor-branch-local one.
+        $nextNum = (InventoryItem::withoutGlobalScope('actorBranch')->max('id') ?? 0) + 1;
         $itemCode = 'JW-'.str_pad($nextNum, 5, '0', STR_PAD_LEFT);
         $barcode = '8901000'.str_pad($nextNum, 5, '0', STR_PAD_LEFT);
 
@@ -344,7 +346,7 @@ class ProductInventoryController extends Controller
         $record = HallmarkRecord::create($data + ['receipt_date' => $data['status'] !== 'dispatched' ? now() : null]);
 
         if (! empty($data['huid'])) {
-            InventoryItem::where('id', $data['inventory_item_id'])->update([
+            InventoryItem::findOrFail($data['inventory_item_id'])->update([
                 'huid' => $data['huid'],
                 'hallmark_center' => $data['center_name'],
                 'hallmark_date' => now(),

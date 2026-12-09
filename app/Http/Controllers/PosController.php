@@ -176,7 +176,9 @@ class PosController extends Controller
             $invoiceType = $request->input('invoice_type', 'sale');
             $status = $invoiceType === 'estimate' ? 'estimate' : ($balanceDue <= 0 ? 'paid' : ($paidAmount > 0 ? 'partial' : 'credit'));
 
-            $nextId = (Invoice::max('id') ?? 0) + 1;
+            // Invoice numbers are globally unique: the sequence must be
+            // computed unscoped, not from the actor-branch-local max.
+            $nextId = (Invoice::withTrashed()->withoutGlobalScope('actorBranch')->max('id') ?? 0) + 1;
             $invoiceNo = 'INV-'.date('Y').'-'.str_pad($nextId, 4, '0', STR_PAD_LEFT);
 
             $invoice = Invoice::create([
@@ -396,9 +398,8 @@ class PosController extends Controller
                 InventoryItem::where('id', $item->inventory_item_id)->update(['status' => 'available']);
             }
         }
-        $invoice->items()->delete();
-        $invoice->payments()->delete();
-        $invoice->modifications()->delete();
+        // Soft delete only: line items/payments stay in the DB as financial
+        // history behind the trashed invoice.
         $invoice->delete();
 
         AuditService::log('POS', 'delete_invoice', "Deleted invoice {$invNo}");

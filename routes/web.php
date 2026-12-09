@@ -1,12 +1,14 @@
 <?php
 
 use App\Http\Controllers\AdminBranchController;
+use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CustomerCrmController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FinanceController;
 use App\Http\Controllers\GoldSchemeController;
 use App\Http\Controllers\MetalRateController;
+use App\Http\Controllers\MfaController;
 use App\Http\Controllers\OldGoldController;
 use App\Http\Controllers\PosController;
 use App\Http\Controllers\ProductInventoryController;
@@ -21,6 +23,15 @@ Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 Route::post('/demo-login/{user}', [AuthController::class, 'demoLogin'])->name('demo.login')->middleware('throttle:10,1');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+// Two-factor challenge (only reachable with a pending password-verified
+// login in session) and password reset (Part E.3).
+Route::get('/login/mfa', [MfaController::class, 'challenge'])->name('login.mfa');
+Route::post('/login/mfa', [MfaController::class, 'verify'])->name('login.mfa.verify')->middleware('throttle:10,1');
+Route::get('/forgot-password', [ForgotPasswordController::class, 'create'])->name('password.request');
+Route::post('/forgot-password', [ForgotPasswordController::class, 'store'])->name('password.email')->middleware('throttle:5,1');
+Route::get('/reset-password/{token}', [ForgotPasswordController::class, 'edit'])->name('password.reset');
+Route::post('/reset-password', [ForgotPasswordController::class, 'update'])->name('password.update')->middleware('throttle:5,1');
 
 Route::middleware(['auth', EnsureUserIsActive::class])->group(function () {
     // Artisans are redirected to /workshop and roles without
@@ -236,6 +247,11 @@ Route::middleware(['auth', EnsureUserIsActive::class])->group(function () {
     Route::middleware('roleperm:reports.read')->group(function () {
         Route::get('/reports', [AdminBranchController::class, 'reports'])->name('admin.reports');
     });
+
+    // Own-account two-factor enrollment (any signed-in user, own record only)
+    Route::get('/account/mfa', [MfaController::class, 'enroll'])->name('account.mfa');
+    Route::post('/account/mfa/enable', [MfaController::class, 'enable'])->name('account.mfa.enable')->middleware('throttle:5,1');
+    Route::post('/account/mfa/disable', [MfaController::class, 'disable'])->name('account.mfa.disable')->middleware('throttle:5,1');
 
     // Showroom & Business Settings (admin only)
     Route::middleware('roleperm:settings.write')->group(function () {

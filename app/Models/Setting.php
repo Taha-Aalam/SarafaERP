@@ -6,11 +6,17 @@ use Illuminate\Database\Eloquent\Model;
 
 class Setting extends Model
 {
-    protected $guarded = ['id'];
+    /** @var array<int, string> */
+    protected $fillable = [
+        'key',
+        'value',
+        'group',
+    ];
 
     public static function get(string $key, ?string $default = null): ?string
     {
         $setting = static::where('key', $key)->first();
+
         return $setting ? $setting->value : $default;
     }
 
@@ -19,4 +25,3 @@ class Setting extends Model
         static::updateOrCreate(['key' => $key], ['value' => $value, 'group' => $group]);
     }
 }
-

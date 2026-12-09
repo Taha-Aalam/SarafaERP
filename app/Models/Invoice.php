@@ -2,11 +2,42 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToActorBranch;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Invoice extends Model
 {
-    protected $guarded = ['id'];
+    /** @var array<int, string> */
+    protected $fillable = [
+        'invoice_no',
+        'branch_id',
+        'customer_id',
+        'salesperson_id',
+        'cashier_id',
+        'invoice_type',
+        'gst_type',
+        'subtotal',
+        'making_total',
+        'stone_total',
+        'discount_amount',
+        'cgst_amount',
+        'sgst_amount',
+        'igst_amount',
+        'round_off',
+        'old_gold_deduction',
+        'advance_adjusted',
+        'scheme_adjusted',
+        'grand_total',
+        'paid_amount',
+        'balance_due',
+        'status',
+        'notes',
+        'billed_at',
+    ];
+
+    use BelongsToActorBranch;
+    use SoftDeletes;
 
     protected function casts(): array
     {
@@ -48,4 +79,3 @@ class Invoice extends Model
         return $this->hasMany(InvoiceModification::class);
     }
 }
-

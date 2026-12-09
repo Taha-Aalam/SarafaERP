@@ -8,6 +8,7 @@ use App\Models\LoyaltyTransaction;
 use App\Models\MarketingCampaign;
 use App\Services\AuditService;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class CustomerCrmController extends Controller
 {
@@ -16,7 +17,15 @@ class CustomerCrmController extends Controller
         $customers = Customer::withCount('invoices')
             ->withSum('invoices', 'grand_total')
             ->when($request->tier, fn ($q, $t) => $q->where('group_tier', $t))
-            ->when($request->search, fn ($q, $s) => $q->where(fn ($w) => $w->where('name', 'like', "%{$s}%")->orWhere('phone', 'like', "%{$s}%")))
+            ->when($request->search, function ($q, $s) {
+                $phoneHash = Customer::phoneHashFor((string) $s);
+                $q->where(function ($w) use ($s, $phoneHash) {
+                    $w->where('name', 'like', "%{$s}%");
+                    if ($phoneHash !== null) {
+                        $w->orWhere('phone_hash', $phoneHash);
+                    }
+                });
+            })
             ->latest()
             ->paginate(20);
 
@@ -84,7 +93,7 @@ class CustomerCrmController extends Controller
     {
         $data = $request->validate([
             'name' => 'required|string',
-            'phone' => 'required|string|unique:customers,phone',
+            'phone' => 'required|string|max:30',
             'email' => 'nullable|email',
             'address' => 'nullable|string',
             'dob' => 'nullable|date',
@@ -95,7 +104,15 @@ class CustomerCrmController extends Controller
             'preferences' => 'nullable|string',
         ]);
 
-        $next = (Customer::max('id') ?? 0) + 1;
+        // Phone is encrypted at rest; uniqueness is enforced on the
+        // sha256 blind index instead of the plaintext column.
+        if (Customer::where('phone_hash', Customer::phoneHashFor($data['phone']))->exists()) {
+            throw ValidationException::withMessages([
+                'phone' => 'The phone has already been taken.',
+            ]);
+        }
+
+        $next = (Customer::withTrashed()->max('id') ?? 0) + 1;
         $data['customer_code'] = 'CUST-'.str_pad($next, 4, '0', STR_PAD_LEFT);
         $customer = Customer::create($data);
 

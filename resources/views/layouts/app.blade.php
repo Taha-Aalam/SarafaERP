@@ -153,6 +153,7 @@
         <div class="p-4 border-t border-slate-800 text-xs text-slate-400">
             <div class="font-medium text-slate-200">{{ auth()->user()->name }}</div>
             <div class="capitalize">{{ auth()->user()->role }} · {{ auth()->user()->branch->code ?? 'HQ' }}</div>
+            <a href="{{ route('account.mfa') }}" class="inline-block mt-2 text-slate-400 hover:text-amber-200">Account security (2FA){{ auth()->user()->mfa_enabled ? ' · on' : '' }}</a>
         </div>
     </aside>
 

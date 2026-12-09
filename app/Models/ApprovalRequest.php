@@ -2,11 +2,27 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToActorBranch;
 use Illuminate\Database\Eloquent\Model;
 
 class ApprovalRequest extends Model
 {
-    protected $guarded = ['id'];
+    /** @var array<int, string> */
+    protected $fillable = [
+        'branch_id',
+        'type',
+        'subject_type',
+        'subject_id',
+        'requested_by',
+        'approved_by',
+        'status',
+        'reason',
+        'payload',
+        'decision_notes',
+        'decided_at',
+    ];
+
+    use BelongsToActorBranch;
 
     protected function casts(): array
     {

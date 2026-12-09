@@ -29,7 +29,12 @@ class AdminBranchController extends Controller
 {
     public function staff()
     {
-        $users = User::with('branch')->latest()->get();
+        // User has no global branch scope (it is the auth provider); the
+        // staff list is scoped explicitly for non-admin actors.
+        $actor = Auth::user();
+        $users = User::with('branch')
+            ->when($actor->role !== 'admin', fn ($q) => $q->where('branch_id', $actor->branch_id))
+            ->latest()->get();
         $branches = Branch::where('is_active', true)->get();
         $attendances = Attendance::with(['user', 'branch'])->whereDate('date', today())->get();
         $leaves = LeaveRequest::with('user')->latest()->take(15)->get();
@@ -54,7 +59,11 @@ class AdminBranchController extends Controller
             'monthly_target' => 'nullable|numeric|min:0',
         ]);
 
-        $next = (User::max('id') ?? 0) + 1;
+        if (Auth::user()->role !== 'admin') {
+            $data['branch_id'] = Auth::user()->branch_id;
+        }
+
+        $next = (User::withTrashed()->max('id') ?? 0) + 1;
         User::create([
             'branch_id' => $data['branch_id'],
             'name' => $data['name'],
@@ -73,6 +82,10 @@ class AdminBranchController extends Controller
 
     public function destroyStaff(User $user)
     {
+        if (Auth::user()->role !== 'admin' && (int) $user->branch_id !== (int) Auth::user()->branch_id) {
+            abort(404);
+        }
+
         if (Auth::id() === $user->id) {
             return back()->withErrors(['staff' => 'Cannot delete your own active account.']);
         }
@@ -93,6 +106,11 @@ class AdminBranchController extends Controller
         ]);
 
         $user = User::findOrFail($data['user_id']);
+
+        if (Auth::user()->role !== 'admin' && (int) $user->branch_id !== (int) Auth::user()->branch_id) {
+            abort(404);
+        }
+
         Attendance::updateOrCreate(
             ['user_id' => $user->id, 'date' => today()],
             [

@@ -111,20 +111,9 @@ class FinanceController extends Controller
     {
         $vchNo = $voucher->voucher_no;
 
-        // Deleting a posted voucher must reverse its balance effect,
-        // otherwise account balances silently diverge from the ledger.
-        DB::transaction(function () use ($voucher) {
-            $acc = FinancialAccount::find($voucher->account_id);
-            if ($acc) {
-                if ($voucher->type === 'receipt') {
-                    $acc->decrement('balance', $voucher->amount);
-                } elseif ($voucher->type === 'payment') {
-                    $acc->increment('balance', $voucher->amount);
-                }
-            }
-
-            $voucher->delete();
-        });
+        // Soft delete; the Voucher model's deleted/restored events reverse
+        // (and, on a tinker-level restore, re-apply) the balance effect.
+        DB::transaction(fn () => $voucher->delete());
 
         AuditService::log('Finance', 'delete_voucher', "Deleted voucher {$vchNo} and reversed its balance effect");
 

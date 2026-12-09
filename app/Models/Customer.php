@@ -2,15 +2,77 @@
 
 namespace App\Models;
 
+use App\Casts\EncryptedDate;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Customer extends Model
 {
-    protected $guarded = ['id'];
+    /** @var array<int, string> */
+    protected $fillable = [
+        'customer_code',
+        'name',
+        'phone',
+        'email',
+        'address',
+        'dob',
+        'anniversary',
+        'pan_number',
+        'group_tier',
+        'credit_limit',
+        'outstanding_balance',
+        'loyalty_points',
+        'referred_by',
+        'preferences',
+        'notes',
+        'phone_hash',
+    ];
+
+    /** @var array<int, string> */
+    protected $hidden = ['pan_number', 'phone_hash'];
+
+    use SoftDeletes;
 
     protected function casts(): array
     {
-        return ['dob' => 'date', 'anniversary' => 'date'];
+        return [
+            'phone' => 'encrypted',
+            'pan_number' => 'encrypted',
+            'email' => 'encrypted',
+            'dob' => EncryptedDate::class,
+            'anniversary' => EncryptedDate::class,
+        ];
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(function (self $customer) {
+            // blind index maintained from the (decrypted) phone value
+            $customer->phone_hash = self::phoneHashFor($customer->phone);
+        });
+    }
+
+    /**
+     * Normalised blind index for exact phone lookups over encrypted
+     * numbers: sha256 of the digit-normalised phone (Indian country
+     * code / leading zero stripped).
+     */
+    public static function phoneHashFor(?string $phone): ?string
+    {
+        if ($phone === null || trim($phone) === '') {
+            return null;
+        }
+
+        $digits = preg_replace('/\D+/', '', $phone) ?? '';
+
+        if (strlen($digits) === 12 && str_starts_with($digits, '91')) {
+            $digits = substr($digits, 2);
+        } elseif (strlen($digits) === 11 && str_starts_with($digits, '0')) {
+            $digits = substr($digits, 1);
+        }
+
+        return $digits === '' ? null : hash('sha256', $digits);
     }
 
     public function invoices()
@@ -42,27 +104,31 @@ class Customer extends Model
     {
         $field = $type === 'anniversary' ? 'anniversary' : 'dob';
         $date = $this->{$field};
-        if (!$date) return null;
+        if (! $date) {
+            return null;
+        }
 
         $now = now()->startOfDay();
-        $thisYearEvent = \Carbon\Carbon::create($now->year, $date->month, $date->day)->startOfDay();
+        $thisYearEvent = Carbon::create($now->year, $date->month, $date->day)->startOfDay();
         if ($thisYearEvent->lt($now)) {
-            $thisYearEvent = \Carbon\Carbon::create($now->year + 1, $date->month, $date->day)->startOfDay();
+            $thisYearEvent = Carbon::create($now->year + 1, $date->month, $date->day)->startOfDay();
         }
 
         return (int) $now->diffInDays($thisYearEvent, false);
     }
 
-    public function nextEventDate(string $type = 'birthday'): ?\Carbon\Carbon
+    public function nextEventDate(string $type = 'birthday'): ?Carbon
     {
         $field = $type === 'anniversary' ? 'anniversary' : 'dob';
         $date = $this->{$field};
-        if (!$date) return null;
+        if (! $date) {
+            return null;
+        }
 
         $now = now()->startOfDay();
-        $thisYearEvent = \Carbon\Carbon::create($now->year, $date->month, $date->day)->startOfDay();
+        $thisYearEvent = Carbon::create($now->year, $date->month, $date->day)->startOfDay();
         if ($thisYearEvent->lt($now)) {
-            $thisYearEvent = \Carbon\Carbon::create($now->year + 1, $date->month, $date->day)->startOfDay();
+            $thisYearEvent = Carbon::create($now->year + 1, $date->month, $date->day)->startOfDay();
         }
 
         return $thisYearEvent;
@@ -74,7 +140,9 @@ class Customer extends Model
 
         return static::whereNotNull($field)->get()->filter(function ($customer) use ($type, $field, $window) {
             $days = $customer->daysUntilEvent($type);
-            if ($days === null) return false;
+            if ($days === null) {
+                return false;
+            }
 
             $date = $customer->{$field};
             $now = now()->startOfDay();
@@ -103,4 +171,3 @@ class Customer extends Model
         })->sortBy(fn ($c) => $c->daysUntilEvent($type))->values();
     }
 }
-

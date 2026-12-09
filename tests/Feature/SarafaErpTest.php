@@ -315,7 +315,7 @@ class SarafaErpTest extends TestCase
             'group_tier' => 'standard',
         ]);
         $this->delete(route('crm.customers.destroy', $customer))->assertRedirect();
-        $this->assertDatabaseMissing('customers', ['id' => $customer->id]);
+        $this->assertSoftDeleted('customers', ['id' => $customer->id]);
 
         // Delete Old Gold Purchase
         $branch = Branch::firstOrFail();
@@ -335,7 +335,7 @@ class SarafaErpTest extends TestCase
             'status' => 'pending_approval',
         ]);
         $this->delete(route('old_gold.destroy', $og))->assertRedirect();
-        $this->assertDatabaseMissing('old_gold_purchases', ['id' => $og->id]);
+        $this->assertSoftDeleted('old_gold_purchases', ['id' => $og->id]);
 
         // Delete Gold Scheme
         $scheme = GoldScheme::create([
@@ -352,7 +352,7 @@ class SarafaErpTest extends TestCase
             'status' => 'active',
         ]);
         $this->delete(route('schemes.destroy', $scheme))->assertRedirect();
-        $this->assertDatabaseMissing('gold_schemes', ['id' => $scheme->id]);
+        $this->assertSoftDeleted('gold_schemes', ['id' => $scheme->id]);
 
         // Delete Diamond Stone
         $stone = DiamondStone::create([
@@ -396,7 +396,7 @@ class SarafaErpTest extends TestCase
             'status' => 'unpaid',
         ]);
         $this->delete(route('purchases.destroy', $pi))->assertRedirect();
-        $this->assertDatabaseMissing('purchase_invoices', ['id' => $pi->id]);
+        $this->assertSoftDeleted('purchase_invoices', ['id' => $pi->id]);
         $this->delete(route('suppliers.destroy', $supplier))->assertRedirect();
         $this->assertDatabaseMissing('suppliers', ['id' => $supplier->id]);
 
@@ -450,7 +450,7 @@ class SarafaErpTest extends TestCase
             'employee_code' => 'EMP-999',
         ]);
         $this->delete(route('admin.staff.destroy', $staff))->assertRedirect();
-        $this->assertDatabaseMissing('users', ['id' => $staff->id]);
+        $this->assertSoftDeleted('users', ['id' => $staff->id]);
     }
 
     public function test_live_metal_rates_sync_domestic_rates(): void

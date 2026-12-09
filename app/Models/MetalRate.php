@@ -6,7 +6,18 @@ use Illuminate\Database\Eloquent\Model;
 
 class MetalRate extends Model
 {
-    protected $guarded = ['id'];
+    /** @var array<int, string> */
+    protected $fillable = [
+        'branch_id',
+        'metal_type',
+        'purity',
+        'rate_per_gram',
+        'effective_at',
+        'status',
+        'created_by',
+        'approved_by',
+        'notes',
+    ];
 
     protected function casts(): array
     {

@@ -366,7 +366,8 @@ class RbacMatrixTest extends TestCase
             'phone' => '9999990001',
             'group_tier' => 'standard',
         ])->assertRedirect();
-        $this->assertDatabaseHas('customers', ['phone' => '9999990001']);
+        // Phone is ciphertext at rest: assert via the blind index + model.
+        $this->assertSame('9999990001', Customer::where('phone_hash', Customer::phoneHashFor('9999990001'))->first()?->phone);
 
         // ...but cannot adjust loyalty; neither can the salesperson.
         $loyalty = ['type' => 'earn', 'points' => 10, 'description' => 'RBAC-TEST'];
@@ -457,7 +458,7 @@ class RbacMatrixTest extends TestCase
         ]);
 
         $this->delete(route('pos.invoices.destroy', $invoice))->assertRedirect();
-        $this->assertDatabaseMissing('invoices', ['id' => $invoice->id]);
+        $this->assertSoftDeleted('invoices', ['id' => $invoice->id]);
     }
 
     public function test_approvals_queue_lists_pending_and_manager_decides_from_it(): void

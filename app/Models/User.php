@@ -4,17 +4,33 @@ namespace App\Models;
 
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, SoftDeletes;
 
-    protected $guarded = ['id'];
+    /** @var array<int, string> */
+    protected $fillable = [
+        'branch_id',
+        'name',
+        'email',
+        'role',
+        'phone',
+        'employee_code',
+        'commission_rate',
+        'monthly_target',
+        'salary',
+        'mfa_enabled',
+        'is_active',
+        'email_verified_at',
+        'password',
+    ];
 
-    protected $hidden = ['password', 'remember_token'];
+    protected $hidden = ['password', 'remember_token', 'totp_secret'];
 
     protected function casts(): array
     {
@@ -22,7 +38,10 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'mfa_enabled' => 'boolean',
+            // Deliberately NOT in $fillable: enrollment sets it via forceFill.
+            'totp_secret' => 'encrypted',
             'is_active' => 'boolean',
+            'phone' => 'encrypted',
             'commission_rate' => 'decimal:2',
             'monthly_target' => 'decimal:2',
             'salary' => 'decimal:2',

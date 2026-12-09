@@ -110,7 +110,7 @@ class SecurityHardeningTest extends TestCase
         $this->delete(route('finance.vouchers.destroy', $voucher))->assertRedirect();
 
         $this->assertEquals($balanceBefore, (float) $account->fresh()->balance);
-        $this->assertDatabaseMissing('vouchers', ['id' => $voucher->id]);
+        $this->assertSoftDeleted('vouchers', ['id' => $voucher->id]);
     }
 
     public function test_supplier_payment_cannot_exceed_outstanding_balance(): void

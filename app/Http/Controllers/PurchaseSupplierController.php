@@ -139,7 +139,7 @@ class PurchaseSupplierController extends Controller
     public function destroyPurchaseInvoice(PurchaseInvoice $purchaseInvoice)
     {
         $billNo = $purchaseInvoice->bill_no;
-        $purchaseInvoice->payments()->delete();
+        // Soft delete only: payment rows are preserved as history.
         $purchaseInvoice->delete();
 
         AuditService::log('Purchases', 'delete', "Deleted purchase bill {$billNo}");

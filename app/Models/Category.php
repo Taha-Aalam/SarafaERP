@@ -6,7 +6,15 @@ use Illuminate\Database\Eloquent\Model;
 
 class Category extends Model
 {
-    protected $guarded = ['id'];
+    /** @var array<int, string> */
+    protected $fillable = [
+        'name',
+        'code',
+        'default_making_charge_type',
+        'default_making_charge_value',
+        'default_wastage_pct',
+        'gst_rate',
+    ];
 
     public function subcategories()
     {
@@ -18,4 +26,3 @@ class Category extends Model
         return $this->hasMany(Product::class);
     }
 }
-

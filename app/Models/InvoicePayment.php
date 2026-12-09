@@ -6,7 +6,15 @@ use Illuminate\Database\Eloquent\Model;
 
 class InvoicePayment extends Model
 {
-    protected $guarded = ['id'];
+    /** @var array<int, string> */
+    protected $fillable = [
+        'invoice_id',
+        'method',
+        'amount',
+        'reference_no',
+        'paid_at',
+        'received_by',
+    ];
 
     protected function casts(): array
     {
@@ -18,4 +26,3 @@ class InvoicePayment extends Model
         return $this->belongsTo(Invoice::class);
     }
 }
-

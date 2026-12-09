@@ -95,6 +95,18 @@ class AuthController extends Controller
             }
 
             RateLimiter::clear($throttleKey);
+
+            // Enrolled users still have a TOTP step before the session is
+            // fully authenticated. Users with mfa_enabled but no completed
+            // enrollment (no secret) are never challenged/locked out.
+            if ($user->mfa_enabled && $user->totp_secret) {
+                Auth::logout();
+                $request->session()->put('mfa_user_id', $user->id);
+                $request->session()->regenerate();
+
+                return redirect()->route('login.mfa');
+            }
+
             $request->session()->regenerate();
 
             LoginHistory::create([

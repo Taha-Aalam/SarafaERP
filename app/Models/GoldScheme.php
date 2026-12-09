@@ -2,11 +2,29 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToActorBranch;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class GoldScheme extends Model
 {
-    protected $guarded = ['id'];
+    /** @var array<int, string> */
+    protected $fillable = [
+        'scheme_no',
+        'branch_id',
+        'customer_id',
+        'scheme_name',
+        'monthly_amount',
+        'duration_months',
+        'bonus_amount',
+        'start_date',
+        'maturity_date',
+        'total_paid',
+        'status',
+    ];
+
+    use BelongsToActorBranch;
+    use SoftDeletes;
 
     protected function casts(): array
     {
@@ -28,4 +46,3 @@ class GoldScheme extends Model
         return $this->hasMany(SchemeInstallment::class);
     }
 }
-

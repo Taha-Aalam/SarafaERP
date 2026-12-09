@@ -6,7 +6,20 @@ use Illuminate\Database\Eloquent\Model;
 
 class Supplier extends Model
 {
-    protected $guarded = ['id'];
+    /** @var array<int, string> */
+    protected $fillable = [
+        'code',
+        'name',
+        'phone',
+        'email',
+        'gstin',
+        'address',
+        'category',
+        'credit_days',
+        'credit_limit',
+        'opening_balance',
+        'is_active',
+    ];
 
     public function purchaseOrders()
     {
@@ -23,4 +36,3 @@ class Supplier extends Model
         return $this->hasMany(SupplierPayment::class);
     }
 }
-

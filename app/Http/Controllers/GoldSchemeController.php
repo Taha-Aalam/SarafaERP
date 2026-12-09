@@ -105,7 +105,7 @@ class GoldSchemeController extends Controller
     public function destroy(GoldScheme $scheme)
     {
         $no = $scheme->scheme_no;
-        $scheme->installments()->delete();
+        // Soft delete only: installment rows are preserved as history.
         $scheme->delete();
 
         AuditService::log('GoldScheme', 'delete', "Deleted scheme {$no}");

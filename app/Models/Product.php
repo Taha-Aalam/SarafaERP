@@ -6,7 +6,24 @@ use Illuminate\Database\Eloquent\Model;
 
 class Product extends Model
 {
-    protected $guarded = ['id'];
+    /** @var array<int, string> */
+    protected $fillable = [
+        'sku',
+        'name',
+        'description',
+        'category_id',
+        'subcategory_id',
+        'product_type',
+        'metal_type',
+        'purity',
+        'making_charge_type',
+        'making_charge_value',
+        'wastage_pct',
+        'gst_rate',
+        'supplier_id',
+        'image_path',
+        'status',
+    ];
 
     public function category()
     {
@@ -28,4 +45,3 @@ class Product extends Model
         return $this->hasMany(InventoryItem::class);
     }
 }
-

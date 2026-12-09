@@ -6,6 +6,12 @@ use Illuminate\Database\Eloquent\Model;
 
 class DiamondRateConfig extends Model
 {
-    protected $guarded = ['id'];
+    /** @var array<int, string> */
+    protected $fillable = [
+        'shape',
+        'cut',
+        'color',
+        'clarity',
+        'rate_per_carat',
+    ];
 }
-

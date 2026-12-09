@@ -6,8 +6,20 @@ use Illuminate\Database\Eloquent\Model;
 
 class CustomerWishlist extends Model
 {
-    protected $guarded = ['id'];
-    public function customer() { return $this->belongsTo(Customer::class); }
-    public function product() { return $this->belongsTo(Product::class); }
-}
+    /** @var array<int, string> */
+    protected $fillable = [
+        'customer_id',
+        'product_id',
+        'notes',
+    ];
 
+    public function customer()
+    {
+        return $this->belongsTo(Customer::class);
+    }
+
+    public function product()
+    {
+        return $this->belongsTo(Product::class);
+    }
+}

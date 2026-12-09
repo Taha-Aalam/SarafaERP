@@ -6,7 +6,17 @@ use Illuminate\Database\Eloquent\Model;
 
 class LoyaltyTransaction extends Model
 {
-    protected $guarded = ['id'];
-    public function customer() { return $this->belongsTo(Customer::class); }
-}
+    /** @var array<int, string> */
+    protected $fillable = [
+        'customer_id',
+        'points',
+        'type',
+        'reference',
+        'description',
+    ];
 
+    public function customer()
+    {
+        return $this->belongsTo(Customer::class);
+    }
+}

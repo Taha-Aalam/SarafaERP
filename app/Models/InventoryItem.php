@@ -2,11 +2,38 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToActorBranch;
 use Illuminate\Database\Eloquent\Model;
 
 class InventoryItem extends Model
 {
-    protected $guarded = ['id'];
+    /** @var array<int, string> */
+    protected $fillable = [
+        'item_code',
+        'barcode',
+        'product_id',
+        'branch_id',
+        'counter_id',
+        'supplier_id',
+        'gross_weight',
+        'stone_weight',
+        'diamond_weight',
+        'net_weight',
+        'purity',
+        'huid',
+        'hallmark_center',
+        'hallmark_date',
+        'hallmark_charge',
+        'purchase_cost',
+        'stone_charge',
+        'diamond_charge',
+        'other_charge',
+        'status',
+        'verified_at',
+        'notes',
+    ];
+
+    use BelongsToActorBranch;
 
     protected function casts(): array
     {
@@ -46,4 +73,3 @@ class InventoryItem extends Model
         return $this->hasMany(HallmarkRecord::class);
     }
 }
-
