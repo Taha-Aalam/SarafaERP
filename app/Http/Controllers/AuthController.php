@@ -46,7 +46,7 @@ class AuthController extends Controller
 
         Log::info('Demo login for '.$user->email.' at '.now()->toDateTimeString());
 
-        return redirect()->route('dashboard');
+        return redirect()->route($user->hasRole('artisan') ? 'workshop.index' : 'dashboard');
     }
 
     public function login(Request $request)
@@ -56,10 +56,11 @@ class AuthController extends Controller
             'password' => 'required|string',
         ]);
 
-        $throttleKey = Str::transliterate(Str::lower($credentials['email']) . '|' . $request->ip());
+        $throttleKey = Str::transliterate(Str::lower($credentials['email']).'|'.$request->ip());
 
         if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
             $seconds = RateLimiter::availableIn($throttleKey);
+
             return back()->withErrors([
                 'email' => "Too many login attempts. Please try again in {$seconds} seconds.",
             ])->onlyInput('email');
@@ -68,7 +69,7 @@ class AuthController extends Controller
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $user = Auth::user();
 
-            if (!$user->is_active) {
+            if (! $user->is_active) {
                 Auth::logout();
                 $request->session()->invalidate();
                 $request->session()->regenerateToken();
@@ -101,6 +102,10 @@ class AuthController extends Controller
 
             AuditService::log('Auth', 'login', "{$user->name} logged in");
 
+            if ($user->hasRole('artisan')) {
+                return redirect()->route('workshop.index');
+            }
+
             return redirect()->intended(route('dashboard'));
         }
 
@@ -120,11 +125,12 @@ class AuthController extends Controller
     public function logout(Request $request)
     {
         if (Auth::check()) {
-            AuditService::log('Auth', 'logout', Auth::user()->name . ' logged out');
+            AuditService::log('Auth', 'logout', Auth::user()->name.' logged out');
         }
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
         return redirect()->route('login')->with('status', 'You have been signed out.');
     }
 }

@@ -6,7 +6,8 @@
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
     <div class="bg-white rounded-xl border border-slate-200 p-5 h-fit">
         <h2 class="text-base font-medium text-slate-800 mb-3">Enroll customer in gold scheme</h2>
-        <form action="{{ route('schemes.store') }}" method="POST" class="space-y-3 text-xs">
+        @if(auth()->user()->hasPermission('schemes.write'))
+<form action="{{ route('schemes.store') }}" method="POST" class="space-y-3 text-xs">
             @csrf
             <x-field name="branch_id" label="Branch" type="select">
                 @foreach($branches as $b)<option value="{{ $b->id }}">{{ $b->name }}</option>@endforeach
@@ -25,6 +26,7 @@
             </div>
             <button class="w-full bg-amber-700 hover:bg-amber-800 min-h-11 text-white font-medium py-2 rounded-lg">Enroll & generate installments</button>
         </form>
+@endif
     </div>
 
     <div class="lg:col-span-2 space-y-6">
@@ -38,11 +40,13 @@
                     <div class="text-right">
                         <div class="text-sm font-medium text-emerald-700">Paid: ₹{{ number_format($scheme->total_paid, 0) }}</div>
                         <div class="text-xs text-slate-500">Matures: {{ $scheme->maturity_date->format('d M Y') }}</div>
-                        <form action="{{ route('schemes.destroy', $scheme) }}" method="POST" class="inline" onsubmit="return confirm('Delete scheme {{ $scheme->scheme_no }} and all installment records?');">
+                        @if(auth()->user()->hasPermission('schemes.delete'))
+<form action="{{ route('schemes.destroy', $scheme) }}" method="POST" class="inline" onsubmit="return confirm('Delete scheme {{ $scheme->scheme_no }} and all installment records?');">
                             @csrf
                             @method('DELETE')
                             <button class="text-xs text-rose-600 hover:underline">Delete scheme</button>
                         </form>
+@endif
                     </div>
                 </div>
                 <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2">
@@ -53,10 +57,12 @@
                             @if($inst->status === 'paid')
                                 <div class="inline-flex items-center gap-2 text-xs text-emerald-700 mt-1"><x-icon name="check" /> Paid</div>
                             @else
-                                <form action="{{ route('schemes.pay', $inst) }}" method="POST" class="mt-1">
+                                @if(auth()->user()->hasAnyPermission(['schemes.collect','schemes.write']))
+<form action="{{ route('schemes.pay', $inst) }}" method="POST" class="mt-1">
                                     @csrf
                                     <button class="bg-amber-700 hover:bg-amber-800 min-h-11 text-white px-2 py-1 rounded-lg text-xs font-medium transition-colors">Collect ₹{{ number_format($inst->amount, 0) }}</button>
                                 </form>
+@endif
                             @endif
                         </div>
                     @endforeach

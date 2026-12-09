@@ -31,77 +31,120 @@
         <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-6 text-sm">
             <div>
                 <div class="px-3 mb-2 text-xs font-medium text-slate-400">Overview</div>
+                @if(auth()->user()->hasPermission('dashboard.read'))
                 <a href="{{ route('dashboard') }}" {!! $navCurrent('dashboard') !!} class="flex items-center gap-2 px-3 py-2 min-h-11 rounded-lg {{ request()->routeIs('dashboard') ? 'bg-amber-400/10 text-amber-200' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                @endif
                     <x-icon name="dashboard" :size="20" /> <span>Dashboard &amp; analytics</span>
                 </a>
+                @if(auth()->user()->hasPermission('rates.read'))
                 <a href="{{ route('rates.index') }}" {!! $navCurrent('rates.*') !!} class="flex items-center gap-2 px-3 py-2 min-h-11 rounded-lg {{ request()->routeIs('rates.*') ? 'bg-amber-400/10 text-amber-200' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                @endif
                     <x-icon name="rates" :size="20" /> <span>Metal rates</span>
                 </a>
             </div>
 
             <div>
                 <div class="px-3 mb-2 text-xs font-medium text-slate-400">Billing &amp; exchange</div>
+                @if(auth()->user()->hasPermission('pos.read'))
                 <a href="{{ route('pos.index') }}" {!! $navCurrent('pos.index') !!} class="flex items-center gap-2 px-3 py-2 min-h-11 rounded-lg {{ request()->routeIs('pos.index') ? 'bg-amber-400/10 text-amber-200' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                @endif
                     <x-icon name="pos" :size="20" /> <span>Jewellery POS</span>
                 </a>
+                @if(auth()->user()->hasPermission('pos.read'))
                 <a href="{{ route('pos.invoices') }}" {!! $navCurrent('pos.invoices', 'pos.invoice') !!} class="flex items-center gap-2 px-3 py-2 min-h-11 rounded-lg {{ request()->routeIs('pos.invoices', 'pos.invoice') ? 'bg-amber-400/10 text-amber-200' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                @endif
                     <x-icon name="invoices" :size="20" /> <span>Invoices &amp; returns</span>
                 </a>
+                @if(auth()->user()->hasPermission('oldgold.read'))
                 <a href="{{ route('old_gold.index') }}" {!! $navCurrent('old_gold.*') !!} class="flex items-center gap-2 px-3 py-2 min-h-11 rounded-lg {{ request()->routeIs('old_gold.*') ? 'bg-amber-400/10 text-amber-200' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                @endif
                     <x-icon name="old-gold" :size="20" /> <span>Old gold exchange</span>
                 </a>
             </div>
 
             <div>
                 <div class="px-3 mb-2 text-xs font-medium text-slate-400">Catalog &amp; vault</div>
+                @if(auth()->user()->hasPermission('products.read'))
                 <a href="{{ route('products.index') }}" {!! $navCurrent('products.*') !!} class="flex items-center gap-2 px-3 py-2 min-h-11 rounded-lg {{ request()->routeIs('products.*') ? 'bg-amber-400/10 text-amber-200' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                @endif
                     <x-icon name="product" :size="20" /> <span>Product master</span>
                 </a>
+                @if(auth()->user()->hasPermission('inventory.read'))
                 <a href="{{ route('inventory.index') }}" {!! $navCurrent('inventory.index') !!} class="flex items-center gap-2 px-3 py-2 min-h-11 rounded-lg {{ request()->routeIs('inventory.index') ? 'bg-amber-400/10 text-amber-200' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                @endif
                     <x-icon name="inventory" :size="20" /> <span>Inventory &amp; stock</span>
                 </a>
+                @if(auth()->user()->hasPermission('inventory.read'))
                 <a href="{{ route('inventory.labels') }}" {!! $navCurrent('inventory.labels') !!} class="flex items-center gap-2 px-3 py-2 min-h-11 rounded-lg {{ request()->routeIs('inventory.labels') ? 'bg-amber-400/10 text-amber-200' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                @endif
                     <x-icon name="labels" :size="20" /> <span>Barcode &amp; tags</span>
                 </a>
+                @if(auth()->user()->hasPermission('stones.read'))
                 <a href="{{ route('stones.hallmark') }}" {!! $navCurrent('stones.hallmark') !!} class="flex items-center gap-2 px-3 py-2 min-h-11 rounded-lg {{ request()->routeIs('stones.hallmark') ? 'bg-amber-400/10 text-amber-200' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                @endif
                     <x-icon name="diamonds" :size="20" /> <span>Diamonds &amp; HUID</span>
                 </a>
             </div>
 
             <div>
                 <div class="px-3 mb-2 text-xs font-medium text-slate-400">Operations</div>
+                @if(auth()->user()->hasPermission('crm.read'))
                 <a href="{{ route('crm.index') }}" {!! $navCurrent('crm.*') !!} class="flex items-center gap-2 px-3 py-2 min-h-11 rounded-lg {{ request()->routeIs('crm.*') ? 'bg-amber-400/10 text-amber-200' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                @endif
                     <x-icon name="crm" :size="20" /> <span>CRM, loyalty &amp; ads</span>
                 </a>
+                @if(auth()->user()->hasPermission('schemes.read'))
                 <a href="{{ route('schemes.index') }}" {!! $navCurrent('schemes.*') !!} class="flex items-center gap-2 px-3 py-2 min-h-11 rounded-lg {{ request()->routeIs('schemes.*') ? 'bg-amber-400/10 text-amber-200' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                @endif
                     <x-icon name="schemes" :size="20" /> <span>Gold savings schemes</span>
                 </a>
+                @if(auth()->user()->hasPermission('workshop.read'))
                 <a href="{{ route('workshop.index') }}" {!! $navCurrent('workshop.*') !!} class="flex items-center gap-2 px-3 py-2 min-h-11 rounded-lg {{ request()->routeIs('workshop.*') ? 'bg-amber-400/10 text-amber-200' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                @endif
                     <x-icon name="workshop" :size="20" /> <span>Karigar, custom &amp; repair</span>
                 </a>
+                @if(auth()->user()->hasPermission('purchases.read'))
                 <a href="{{ route('purchases.index') }}" {!! $navCurrent('purchases.*') !!} class="flex items-center gap-2 px-3 py-2 min-h-11 rounded-lg {{ request()->routeIs('purchases.*') ? 'bg-amber-400/10 text-amber-200' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                @endif
                     <x-icon name="purchases" :size="20" /> <span>Suppliers &amp; purchases</span>
                 </a>
             </div>
 
             <div>
                 <div class="px-3 mb-2 text-xs font-medium text-slate-400">Finance &amp; admin</div>
+                @if(auth()->user()->hasPermission('finance.read'))
                 <a href="{{ route('finance.index') }}" {!! $navCurrent('finance.*') !!} class="flex items-center gap-2 px-3 py-2 min-h-11 rounded-lg {{ request()->routeIs('finance.*') ? 'bg-amber-400/10 text-amber-200' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                @endif
                     <x-icon name="finance" :size="20" /> <span>Accounts &amp; finance</span>
                 </a>
+                @if(auth()->user()->hasPermission('staff.read'))
                 <a href="{{ route('admin.staff') }}" {!! $navCurrent('admin.staff') !!} class="flex items-center gap-2 px-3 py-2 min-h-11 rounded-lg {{ request()->routeIs('admin.staff') ? 'bg-amber-400/10 text-amber-200' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                @endif
                     <x-icon name="staff" :size="20" /> <span>Staff &amp; attendance</span>
                 </a>
+                @if(auth()->user()->hasPermission('branches.read'))
                 <a href="{{ route('admin.branches') }}" {!! $navCurrent('admin.branches') !!} class="flex items-center gap-2 px-3 py-2 min-h-11 rounded-lg {{ request()->routeIs('admin.branches') ? 'bg-amber-400/10 text-amber-200' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                @endif
                     <x-icon name="branches" :size="20" /> <span>Multi-branch</span>
                 </a>
+                @if(auth()->user()->hasPermission('security.read'))
                 <a href="{{ route('admin.security') }}" {!! $navCurrent('admin.security') !!} class="flex items-center gap-2 px-3 py-2 min-h-11 rounded-lg {{ request()->routeIs('admin.security') ? 'bg-amber-400/10 text-amber-200' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                @endif
                     <x-icon name="security" :size="20" /> <span>Approvals &amp; audit</span>
                 </a>
+                @if(auth()->user()->hasPermission('approvals.decide'))
+                <a href="{{ route('approvals.index') }}" {!! $navCurrent('approvals.*') !!} class="flex items-center gap-2 px-3 py-2 min-h-11 rounded-lg {{ request()->routeIs('approvals.*') ? 'bg-amber-400/10 text-amber-200' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                @endif
+                    <x-icon name="security" :size="20" /> <span>Approvals</span>
+                </a>
+                @if(auth()->user()->hasPermission('reports.read'))
                 <a href="{{ route('admin.reports') }}" {!! $navCurrent('admin.reports') !!} class="flex items-center gap-2 px-3 py-2 min-h-11 rounded-lg {{ request()->routeIs('admin.reports') ? 'bg-amber-400/10 text-amber-200' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                @endif
                     <x-icon name="reports" :size="20" /> <span>BI reports</span>
                 </a>
+                @if(auth()->user()->hasPermission('settings.write'))
                 <a href="{{ route('settings.index') }}" {!! $navCurrent('settings.*') !!} class="flex items-center gap-2 px-3 py-2 min-h-11 rounded-lg {{ request()->routeIs('settings.*') ? 'bg-amber-400/10 text-amber-200' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                @endif
                     <x-icon name="settings" :size="20" /> <span>Showroom settings</span>
                 </a>
             </div>
@@ -137,7 +180,9 @@
                         <span class="px-2 py-1 rounded-md bg-rose-100 text-rose-700 font-medium">Stale</span>
                     @endif
                 </div>
+                @if(auth()->user()->hasPermission('pos.read'))
                 <a href="{{ route('pos.index') }}" class="inline-flex items-center gap-2 whitespace-nowrap bg-amber-700 hover:bg-amber-800 min-h-11 text-white px-3 sm:px-4 py-2 rounded-lg font-medium transition-colors"><x-icon name="plus" /> New bill</a>
+                @endif
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
                     <button type="submit" class="inline-flex items-center min-h-11 whitespace-nowrap text-slate-500 hover:text-slate-900 font-medium px-2 transition-colors">Log out</button>

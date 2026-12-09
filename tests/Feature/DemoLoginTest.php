@@ -54,11 +54,18 @@ class DemoLoginTest extends TestCase
     {
         config(['app.demo_login_enabled' => true]);
 
-        foreach (['admin@sarafaerp.in', 'rahim@sarafaerp.in', 'ananya@sarafaerp.in'] as $email) {
+        // Artisans land on the workshop after (demo) login; others on the dashboard.
+        $expectations = [
+            'admin@sarafaerp.in' => 'dashboard',
+            'rahim@sarafaerp.in' => 'workshop.index',
+            'ananya@sarafaerp.in' => 'dashboard',
+        ];
+
+        foreach ($expectations as $email => $routeName) {
             $user = User::where('email', $email)->firstOrFail();
 
             $this->post(route('demo.login', $user))
-                ->assertRedirect(route('dashboard'));
+                ->assertRedirect(route($routeName));
 
             $this->assertAuthenticatedAs($user);
 

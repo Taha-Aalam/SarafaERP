@@ -8,7 +8,8 @@
         <!-- Register Individual Piece -->
         <div class="bg-white rounded-xl border border-slate-200 p-5">
             <h2 class="text-base font-medium text-slate-800 mb-3">Register unique jewellery piece</h2>
-            <form action="{{ route('inventory.store') }}" method="POST" class="space-y-3 text-xs">
+            @if(auth()->user()->hasPermission('inventory.write'))
+<form action="{{ route('inventory.store') }}" method="POST" class="space-y-3 text-xs">
                 @csrf
                 <x-field name="product_id" label="Product" type="select" required>
                     @foreach($products as $p)
@@ -46,12 +47,14 @@
                 </div>
                 <button class="w-full bg-amber-700 hover:bg-amber-800 min-h-11 text-white font-medium py-2 rounded-lg">Register piece & generate barcode</button>
             </form>
+@endif
         </div>
 
         <!-- Branch / counter Transfer -->
         <div class="bg-white rounded-xl border border-slate-200 p-5">
             <h2 class="text-base font-medium text-slate-800 mb-3">Inter-branch / counter transfer</h2>
-            <form action="{{ route('inventory.transfer') }}" method="POST" class="space-y-3 text-xs">
+            @if(auth()->user()->hasPermission('inventory.write'))
+<form action="{{ route('inventory.transfer') }}" method="POST" class="space-y-3 text-xs">
                 @csrf
                 <x-field name="inventory_item_id" id="transfer_inventory_item_id" label="Item" type="select" required>
                     @foreach($items->where('status', 'available') as $it)
@@ -72,6 +75,7 @@
                 <x-field name="notes" label="Transfer notes" />
                 <button class="w-full bg-amber-700 hover:bg-amber-800 min-h-11 text-white font-medium py-2 rounded-lg">Transfer item</button>
             </form>
+@endif
 
             <h3 class="text-xs font-medium text-slate-600 mt-5 mb-2">Consumable reorder alerts</h3>
             <div class="space-y-2 text-xs">
@@ -87,7 +91,8 @@
         <!-- Stock Adjustment & Verification -->
         <div class="bg-white rounded-xl border border-slate-200 p-5">
             <h2 class="text-base font-medium text-slate-800 mb-3">Stock adjustment & audit</h2>
-            <form action="{{ route('inventory.adjust') }}" method="POST" class="space-y-3 text-xs">
+            @if(auth()->user()->hasPermission('inventory.write'))
+<form action="{{ route('inventory.adjust') }}" method="POST" class="space-y-3 text-xs">
                 @csrf
                 <x-field name="inventory_item_id" id="adjust_inventory_item_id" label="Item" type="select" required>
                     @foreach($items as $it)
@@ -105,6 +110,7 @@
                 <x-field name="reason" label="Audit or adjustment reason" required />
                 <button class="w-full bg-amber-700 hover:bg-amber-800 min-h-11 text-white font-medium py-2 rounded-lg">Record adjustment</button>
             </form>
+@endif
         </div>
     </div>
 
@@ -164,11 +170,13 @@
                                 <span class="px-2 py-1 text-xs rounded-md {{ $it->status === 'available' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-700' }}">{{ ucfirst($it->status) }}</span>
                             </td>
                             <td class="px-3 py-2 text-right whitespace-nowrap">
-                                <form action="{{ route('inventory.destroy', $it) }}" method="POST" class="inline" onsubmit="return confirm('Delete piece {{ $it->item_code }} ({{ $it->net_weight }}g)?');">
+                                @if(auth()->user()->hasPermission('inventory.delete'))
+<form action="{{ route('inventory.destroy', $it) }}" method="POST" class="inline" onsubmit="return confirm('Delete piece {{ $it->item_code }} ({{ $it->net_weight }}g)?');">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="text-xs bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-700 hover:text-white px-2 py-1 rounded-md transition-colors">Delete</button>
                                 </form>
+@endif
                             </td>
                         </tr>
                     @endforeach

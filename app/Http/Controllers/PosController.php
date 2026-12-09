@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ApprovalRequest;
 use App\Models\Branch;
 use App\Models\Customer;
 use App\Models\InventoryItem;
@@ -311,16 +312,32 @@ class PosController extends Controller
         ]);
 
         $invoice = Invoice::findOrFail($data['invoice_id']);
+
+        // Only the admin (owner) auto-approves at creation. Everyone else
+        // (manager included) creates a pending return that a *different*
+        // approver must approve via the approvals workflow (SoD).
+        $isAdmin = Auth::user()->hasRole('admin');
+
         $ret = SalesReturn::create($data + [
             'return_no' => 'RET-'.strtoupper(Str::random(6)),
             'customer_id' => $invoice->customer_id,
             'branch_id' => $invoice->branch_id,
-            'status' => Auth::user()->hasRole(['admin', 'manager']) ? 'approved' : 'pending_approval',
-            'approved_by' => Auth::user()->hasRole(['admin', 'manager']) ? Auth::id() : null,
+            'status' => $isAdmin ? 'approved' : 'pending_approval',
+            'approved_by' => $isAdmin ? Auth::id() : null,
         ]);
 
         if ($ret->status === 'approved') {
             $invoice->update(['status' => 'returned']);
+        } else {
+            ApprovalRequest::create([
+                'branch_id' => $invoice->branch_id,
+                'type' => 'sales_return',
+                'subject_type' => SalesReturn::class,
+                'subject_id' => $ret->id,
+                'requested_by' => Auth::id(),
+                'reason' => "Sales return {$ret->return_no} ({$data['return_type']}) refund ₹{$data['refund_amount']} against {$invoice->invoice_no}",
+                'payload' => ['return_id' => $ret->id, 'refund_amount' => $data['refund_amount']],
+            ]);
         }
 
         AuditService::log('SalesReturn', 'create', "Registered {$data['return_type']} {$ret->return_no}", $ret);

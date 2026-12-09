@@ -10,7 +10,8 @@
             <p class="text-xs text-slate-500 mt-1">Change your jewellery showroom name, branding, tax registration, and billing defaults.</p>
         </div>
 
-        <form action="{{ route('settings.update') }}" method="POST" class="space-y-4 text-xs">
+        @if(auth()->user()->hasPermission('settings.write'))
+<form action="{{ route('settings.update') }}" method="POST" class="space-y-4 text-xs">
             @csrf
 
             <!-- Business name and tagline -->
@@ -59,6 +60,7 @@
                 </button>
             </div>
         </form>
+@endif
     </div>
 </div>
 @endsection

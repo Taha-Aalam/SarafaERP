@@ -12,10 +12,12 @@ use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\LeaveRequest;
 use App\Models\LoginHistory;
+use App\Models\MetalRate;
 use App\Models\OldGoldPurchase;
 use App\Models\PurchaseInvoice;
 use App\Models\RolePermission;
 use App\Models\SalaryPayment;
+use App\Models\SalesReturn;
 use App\Models\User;
 use App\Services\AuditService;
 use Illuminate\Http\Request;
@@ -58,7 +60,7 @@ class AdminBranchController extends Controller
             'password' => Hash::make($data['password']),
             'role' => $data['role'],
             'phone' => $data['phone'] ?? null,
-            'employee_code' => 'EMP-' . str_pad($next, 3, '0', STR_PAD_LEFT),
+            'employee_code' => 'EMP-'.str_pad($next, 3, '0', STR_PAD_LEFT),
             'salary' => $data['salary'] ?? 0,
             'commission_rate' => $data['commission_rate'] ?? 0,
             'monthly_target' => $data['monthly_target'] ?? 0,
@@ -126,6 +128,7 @@ class AdminBranchController extends Controller
         ]);
 
         Branch::create($data);
+
         return back()->with('success', 'Showroom branch created.');
     }
 
@@ -142,6 +145,16 @@ class AdminBranchController extends Controller
         return back()->with('success', "Branch {$name} deleted successfully.");
     }
 
+    public function approvalsIndex()
+    {
+        $approvals = ApprovalRequest::with(['requester', 'branch', 'subject'])
+            ->where('status', 'pending')
+            ->latest()
+            ->get();
+
+        return view('admin.approvals', compact('approvals'));
+    }
+
     public function securityAndApprovals()
     {
         $approvals = ApprovalRequest::with(['requester', 'approver', 'branch'])->latest()->get();
@@ -149,11 +162,37 @@ class AdminBranchController extends Controller
         $activityLogs = ActivityLog::with(['user', 'branch'])->latest()->take(40)->get();
         $rolePermissions = RolePermission::all();
 
-        return view('admin.security', compact('approvals', 'loginHistories', 'activityLogs', 'rolePermissions'));
+        // Enforced matrix, built from the same role_permissions rows the
+        // roleperm middleware resolves (area => level per role).
+        $areas = [
+            'dashboard', 'rates', 'pos', 'returns', 'oldgold', 'products',
+            'inventory', 'stones', 'crm', 'schemes', 'workshop', 'purchases',
+            'finance', 'staff', 'branches', 'approvals', 'security',
+            'reports', 'settings',
+        ];
+        $roles = ['admin', 'manager', 'cashier', 'salesperson', 'artisan'];
+        $permissionMatrix = [];
+        foreach ($areas as $area) {
+            foreach ($roles as $role) {
+                $perms = $rolePermissions->firstWhere('role', $role)?->permissions ?? [];
+                $permissionMatrix[$area][$role] = in_array('*', $perms, true)
+                    ? 'A'
+                    : (in_array("{$area}.approve", $perms, true) ? 'A'
+                        : (in_array("{$area}.write", $perms, true) ? 'W'
+                            : (in_array("{$area}.read", $perms, true) ? 'R' : '—')));
+            }
+        }
+
+        return view('admin.security', compact('approvals', 'loginHistories', 'activityLogs', 'rolePermissions', 'permissionMatrix', 'areas', 'roles'));
     }
 
     public function decideApproval(ApprovalRequest $approval, Request $request)
     {
+        // Segregation of duties: nobody decides their own request (admin exempt).
+        if ((int) $approval->requested_by === Auth::id() && ! Auth::user()->hasRole('admin')) {
+            abort(403, 'You cannot decide your own approval request. Segregation of duties requires a different approver.');
+        }
+
         $status = $request->validate(['status' => 'required|in:approved,rejected'])['status'];
         $approval->update([
             'status' => $status,
@@ -162,8 +201,47 @@ class AdminBranchController extends Controller
             'decided_at' => now(),
         ]);
 
+        $this->applyApprovalDecision($approval, $status);
+
         AuditService::log('Approvals', $status, "Approval #{$approval->id} ({$approval->type}) {$status}", $approval);
+
         return back()->with('success', "Request #{$approval->id} {$status}.");
+    }
+
+    /**
+     * Apply an approval decision to the subject record (rate / sales
+     * return / old-gold purchase) so the pending→approved lifecycle
+     * completes when the generic approvals workflow decides.
+     */
+    protected function applyApprovalDecision(ApprovalRequest $approval, string $status): void
+    {
+        $approved = $status === 'approved';
+
+        if ($approval->subject_type === MetalRate::class && $approval->subject_id) {
+            MetalRate::find($approval->subject_id)?->update([
+                'status' => $approved ? 'approved' : 'rejected',
+                'approved_by' => Auth::id(),
+            ]);
+        }
+
+        if ($approval->subject_type === SalesReturn::class && $approval->subject_id) {
+            $salesReturn = SalesReturn::find($approval->subject_id);
+            $salesReturn?->update([
+                'status' => $approved ? 'approved' : 'rejected',
+                'approved_by' => Auth::id(),
+            ]);
+
+            if ($approved && $salesReturn) {
+                $salesReturn->invoice?->update(['status' => 'returned']);
+            }
+        }
+
+        if ($approval->subject_type === OldGoldPurchase::class && $approval->subject_id) {
+            OldGoldPurchase::find($approval->subject_id)?->update([
+                'status' => $approved ? 'approved' : 'rejected',
+                'approved_by' => Auth::id(),
+            ]);
+        }
     }
 
     public function reports(Request $request)
@@ -198,4 +276,3 @@ class AdminBranchController extends Controller
         ));
     }
 }
-

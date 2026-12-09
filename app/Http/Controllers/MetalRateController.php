@@ -52,8 +52,11 @@ class MetalRateController extends Controller
             'notes' => 'nullable|string',
         ]);
 
-        $isAdminOrManager = Auth::user()->hasRole(['admin', 'manager']);
-        $status = $isAdminOrManager ? 'approved' : 'pending';
+        // Only the admin (owner) may publish a rate directly. Every other
+        // creator — manager included — lands in pending and needs a
+        // different approver (segregation of duties).
+        $isAdmin = Auth::user()->hasRole('admin');
+        $status = $isAdmin ? 'approved' : 'pending';
         $effectiveAt = $data['effective_at'] ?? now();
 
         $rate = MetalRate::create([
@@ -64,7 +67,7 @@ class MetalRateController extends Controller
             'effective_at' => $effectiveAt,
             'status' => $status,
             'created_by' => Auth::id(),
-            'approved_by' => $isAdminOrManager ? Auth::id() : null,
+            'approved_by' => $isAdmin ? Auth::id() : null,
             'notes' => $data['notes'] ?? null,
         ]);
 
@@ -79,13 +82,13 @@ class MetalRateController extends Controller
                     'effective_at' => $effectiveAt,
                     'status' => $status,
                     'created_by' => Auth::id(),
-                    'approved_by' => $isAdminOrManager ? Auth::id() : null,
+                    'approved_by' => $isAdmin ? Auth::id() : null,
                     'notes' => 'Auto-calculated from 24K rate',
                 ]);
             }
         }
 
-        if (! $isAdminOrManager) {
+        if (! $isAdmin) {
             ApprovalRequest::create([
                 'branch_id' => Auth::user()->branch_id,
                 'type' => 'rate_change',
@@ -99,11 +102,16 @@ class MetalRateController extends Controller
 
         AuditService::log('MetalRates', 'create', "Updated {$data['metal_type']} {$data['purity']} rate to ₹{$data['rate_per_gram']}/g", $rate);
 
-        return back()->with('success', $isAdminOrManager ? 'Metal rate published.' : 'Rate change submitted for admin approval.');
+        return back()->with('success', $isAdmin ? 'Metal rate published.' : 'Rate change submitted for approval.');
     }
 
     public function approve(MetalRate $metalRate)
     {
+        // Segregation of duties: nobody approves their own rate (admin exempt).
+        if ((int) $metalRate->created_by === Auth::id() && ! Auth::user()->hasRole('admin')) {
+            abort(403, 'You cannot approve a metal rate you created. Segregation of duties requires a different approver.');
+        }
+
         $metalRate->update(['status' => 'approved', 'approved_by' => Auth::id()]);
         AuditService::log('MetalRates', 'approve', "Approved rate #{$metalRate->id}", $metalRate);
 

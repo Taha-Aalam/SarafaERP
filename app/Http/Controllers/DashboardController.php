@@ -16,30 +16,45 @@ use App\Models\PurchaseInvoice;
 use App\Models\RepairJob;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
     public function index(Request $request)
     {
-        $branchId = $request->get('branch_id');
+        $user = Auth::user();
+
+        // Artisans land in the workshop; roles without dashboard.read deny.
+        if ($user->hasRole('artisan')) {
+            return redirect()->route('workshop.index');
+        }
+
+        if (! $user->hasPermission('dashboard.read')) {
+            abort(403, 'You do not have permission to view the dashboard.');
+        }
+
+        // Cashiers see their own branch, current day only.
+        $isCashier = $user->hasRole('cashier');
+        $branchId = $isCashier ? $user->branch_id : $request->get('branch_id');
         $today = today();
 
         $invoiceQuery = Invoice::where('status', '!=', 'cancelled')
-            ->when($branchId, fn ($q) => $q->where('branch_id', $branchId));
+            ->when($branchId, fn ($q) => $q->where('branch_id', $branchId))
+            ->when($isCashier, fn ($q) => $q->whereDate('billed_at', $today));
 
         $todaySales = (clone $invoiceQuery)->whereDate('billed_at', $today)->sum('grand_total');
         $totalSales = (clone $invoiceQuery)->sum('grand_total');
         $outstandingCustomer = (clone $invoiceQuery)->sum('balance_due');
 
         // Metal-wise sales breakdown
-        $metalSales = InvoiceItem::whereHas('invoice', fn ($q) => $q->where('status', '!=', 'cancelled')->when($branchId, fn ($b) => $b->where('branch_id', $branchId)))
+        $metalSales = InvoiceItem::whereHas('invoice', fn ($q) => $q->where('status', '!=', 'cancelled')->when($branchId, fn ($b) => $b->where('branch_id', $branchId))->when($isCashier, fn ($b) => $b->whereDate('billed_at', $today)))
             ->select('metal_type', DB::raw('SUM(line_total) as total'), DB::raw('SUM(net_weight) as weight'))
             ->groupBy('metal_type')
             ->get()
             ->keyBy('metal_type');
 
-        $diamondSales = InvoiceItem::whereHas('invoice', fn ($q) => $q->where('status', '!=', 'cancelled')->when($branchId, fn ($b) => $b->where('branch_id', $branchId)))
+        $diamondSales = InvoiceItem::whereHas('invoice', fn ($q) => $q->where('status', '!=', 'cancelled')->when($branchId, fn ($b) => $b->where('branch_id', $branchId))->when($isCashier, fn ($b) => $b->whereDate('billed_at', $today)))
             ->where('diamond_charge', '>', 0)
             ->sum('line_total');
 
@@ -86,8 +101,10 @@ class DashboardController extends Controller
         $todayProfitEstimate = (clone $invoiceQuery)->whereDate('billed_at', $today)->sum('making_total') * 0.75;
 
         // Branch-wise & Staff-wise sales
-        $branchSales = Branch::withSum(['invoices as total_sales' => fn ($q) => $q->where('status', '!=', 'cancelled')], 'grand_total')->get();
+        $branchSales = Branch::when($isCashier, fn ($q) => $q->where('id', $user->branch_id))
+            ->withSum(['invoices as total_sales' => fn ($q) => $q->where('status', '!=', 'cancelled')->when($isCashier, fn ($b) => $b->whereDate('billed_at', $today))], 'grand_total')->get();
         $staffSales = User::whereIn('role', ['salesperson', 'manager', 'admin'])
+            ->when($isCashier, fn ($q) => $q->where('id', $user->id))
             ->withSum(['salesInvoices as total_sales' => fn ($q) => $q->where('status', '!=', 'cancelled')], 'grand_total')
             ->orderByDesc('total_sales')
             ->take(5)
@@ -101,7 +118,8 @@ class DashboardController extends Controller
             ->take(10)
             ->get();
 
-        $pendingApprovals = ApprovalRequest::where('status', 'pending')->count();
+        $pendingApprovals = ApprovalRequest::where('status', 'pending')
+            ->when($isCashier, fn ($q) => $q->where('branch_id', $user->branch_id))->count();
         $lowConsumables = Consumable::whereColumn('quantity', '<=', 'reorder_level')->count();
         $recentInvoices = (clone $invoiceQuery)->with(['customer', 'branch'])->latest('billed_at')->take(6)->get();
         $branches = Branch::where('is_active', true)->get();
@@ -117,4 +135,3 @@ class DashboardController extends Controller
         ));
     }
 }
-

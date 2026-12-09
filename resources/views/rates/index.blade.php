@@ -20,7 +20,8 @@
                 @endif
             </p>
         </div>
-        <form action="{{ route('rates.sync') }}" method="POST" class="flex flex-wrap items-end gap-2">
+        @if(auth()->user()->hasPermission('rates.approve'))
+<form action="{{ route('rates.sync') }}" method="POST" class="flex flex-wrap items-end gap-2">
             @csrf
             <div class="w-64">
                 <x-field name="city" label="Market hub" type="select">
@@ -33,6 +34,7 @@
                 <x-icon name="refresh" /> Sync live market rates
             </button>
         </form>
+@endif
     </div>
 
     <!-- Live Rate Cards -->
@@ -50,7 +52,8 @@
         <!-- Update Rate Form -->
         <div class="bg-white rounded-xl border border-slate-200 p-5">
             <h2 class="text-base font-medium text-slate-800 mb-4">Publish a metal rate</h2>
-            <form action="{{ route('rates.store') }}" method="POST" class="space-y-3">
+            @if(auth()->user()->hasAnyPermission(['rates.write','rates.request']))
+<form action="{{ route('rates.store') }}" method="POST" class="space-y-3">
                 @csrf
                 <x-field name="branch_id" label="Branch (leave blank for all branches)" type="select">
                     <option value="">All branches (global rate)</option>
@@ -85,6 +88,7 @@
                 <x-field name="notes" label="Notes" type="text" placeholder="Morning IBJA opening rate" />
                 <button type="submit" class="w-full bg-amber-700 hover:bg-amber-800 min-h-11 text-white font-medium py-2 rounded-lg text-sm">Publish rate</button>
             </form>
+@endif
 
             <h3 class="text-sm font-medium text-slate-800 mt-6 mb-2">Diamond pricing</h3>
             <div class="space-y-2 text-xs">
@@ -124,16 +128,20 @@
                                 </td>
                                 <td class="px-3 py-2 text-right space-x-1 whitespace-nowrap">
                                     @if($r->status === 'pending')
-                                        <form action="{{ route('rates.approve', $r) }}" method="POST" class="inline">
+                                        @if(auth()->user()->hasPermission('rates.approve'))
+<form action="{{ route('rates.approve', $r) }}" method="POST" class="inline">
                                             @csrf
                                             <button type="submit" class="text-xs bg-emerald-700 text-white px-2 py-1 rounded-lg hover:bg-emerald-800">Approve</button>
                                         </form>
+@endif
                                     @endif
-                                    <form action="{{ route('rates.destroy', $r) }}" method="POST" class="inline" onsubmit="return confirm('Delete this rate entry ({{ $r->metal_type }} {{ $r->purity }} @ ₹{{ $r->rate_per_gram }})?');">
+                                    @if(auth()->user()->hasPermission('rates.delete'))
+<form action="{{ route('rates.destroy', $r) }}" method="POST" class="inline" onsubmit="return confirm('Delete this rate entry ({{ $r->metal_type }} {{ $r->purity }} @ ₹{{ $r->rate_per_gram }})?');">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="text-xs bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-600 hover:text-white px-2 py-1 rounded-lg transition-colors">Delete</button>
                                     </form>
+@endif
                                 </td>
                             </tr>
                         @endforeach

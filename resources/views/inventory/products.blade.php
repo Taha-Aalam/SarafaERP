@@ -6,7 +6,8 @@
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
     <div class="bg-white rounded-xl border border-slate-200 p-5 h-fit">
         <h2 class="text-base font-medium text-slate-800 mb-4">Add jewellery product</h2>
-        <form action="{{ route('products.store') }}" method="POST" class="space-y-3 text-sm">
+        @if(auth()->user()->hasPermission('products.write'))
+<form action="{{ route('products.store') }}" method="POST" class="space-y-3 text-sm">
             @csrf
             <div class="grid grid-cols-2 gap-2">
                 <x-field name="sku" label="SKU" hint="Example: SKU-RNG-009" class="font-mono" required />
@@ -46,6 +47,7 @@
             <x-field name="description" label="Description" type="textarea" rows="2"></x-field>
             <button class="w-full bg-amber-700 hover:bg-amber-800 min-h-11 text-white py-2 rounded-lg font-medium">Save product</button>
         </form>
+@endif
     </div>
 
     <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-5">
@@ -80,11 +82,13 @@
                             <td class="px-3 py-2 text-xs">{{ $p->making_charge_value }} ({{ $p->making_charge_type }}) · W: {{ $p->wastage_pct }}%</td>
                             <td class="px-3 py-2 text-center font-medium {{ $p->available_count > 0 ? 'text-emerald-700' : 'text-rose-600' }}">{{ $p->available_count }}</td>
                             <td class="px-3 py-2 text-right whitespace-nowrap">
-                                <form action="{{ route('products.destroy', $p) }}" method="POST" class="inline" onsubmit="return confirm('Are you sure you want to delete product {{ $p->sku }} ({{ $p->name }})?');">
+                                @if(auth()->user()->hasPermission('products.delete'))
+<form action="{{ route('products.destroy', $p) }}" method="POST" class="inline" onsubmit="return confirm('Are you sure you want to delete product {{ $p->sku }} ({{ $p->name }})?');">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="text-xs bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-700 hover:text-white px-2 py-1 rounded-md transition-colors">Delete</button>
                                 </form>
+@endif
                             </td>
                         </tr>
                     @endforeach

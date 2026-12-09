@@ -21,7 +21,8 @@
             <div><span class="text-slate-500">Outstanding:</span> <span class="font-medium text-rose-600">₹{{ number_format($customer->outstanding_balance, 2) }}</span></div>
         </div>
 
-        <form action="{{ route('crm.loyalty', $customer) }}" method="POST" class="border-t border-slate-100 pt-3 space-y-3">
+        @if(auth()->user()->hasPermission('crm.loyalty'))
+<form action="{{ route('crm.loyalty', $customer) }}" method="POST" class="border-t border-slate-100 pt-3 space-y-3">
             @csrf
             <div class="text-xs font-medium text-slate-700">Adjust / redeem loyalty points</div>
             <div class="grid grid-cols-2 gap-2">
@@ -34,6 +35,7 @@
             <x-field name="description" label="Reason / reference" required placeholder="Reason / reference" />
             <button class="w-full bg-amber-700 hover:bg-amber-800 min-h-11 text-white py-2 rounded-lg text-sm font-medium">Update points</button>
         </form>
+@endif
     </div>
 
     <div class="lg:col-span-2 space-y-6">

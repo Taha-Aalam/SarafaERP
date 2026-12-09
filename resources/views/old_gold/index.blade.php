@@ -6,7 +6,8 @@
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
     <div class="bg-white rounded-xl border border-slate-200 p-5 h-fit" x-data="{ gross: 10, stone: 0, purityPct: 91.6, rate: {{ $rate24k }}, ded: 2, melt: 1 }">
         <h2 class="text-base font-medium text-slate-800 mb-3">Old gold valuation & registration</h2>
-        <form action="{{ route('old_gold.store') }}" method="POST" class="space-y-3 text-xs">
+        @if(auth()->user()->hasAnyPermission(['oldgold.write','oldgold.approve']))
+<form action="{{ route('old_gold.store') }}" method="POST" class="space-y-3 text-xs">
             @csrf
             <div class="grid grid-cols-2 gap-2">
                 <x-field name="branch_id" label="Branch" type="select">
@@ -61,6 +62,7 @@
             </label>
             <button type="submit" class="w-full bg-amber-700 hover:bg-amber-800 min-h-11 text-white font-medium py-2 rounded-lg">Generate old gold receipt</button>
         </form>
+@endif
     </div>
 
     <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-5">
@@ -90,21 +92,25 @@
                             <td class="px-3 py-2 text-center"><span class="px-2 py-1 rounded-md bg-slate-100">{{ ucfirst(str_replace('_', ' ', $p->status)) }}</span></td>
                             <td class="px-3 py-2 text-right whitespace-nowrap">
                                 @if($p->status !== 'refinery_transferred')
-                                    <form action="{{ route('old_gold.refinery', $p) }}" method="POST" class="inline-flex gap-1">
+                                    @if(auth()->user()->hasAnyPermission(['oldgold.write','oldgold.approve']))
+<form action="{{ route('old_gold.refinery', $p) }}" method="POST" class="inline-flex gap-1">
                                         @csrf
                                         <div class="w-24">
                                             <x-field name="refinery_name" label="Refinery name" :value="'MMTC-PAMP'" />
                                         </div>
                                         <button class="self-end bg-amber-700 hover:bg-amber-800 text-white px-3 py-2 rounded-lg text-xs font-medium transition-colors">Send</button>
                                     </form>
+@endif
                                 @else
                                     <span class="text-emerald-700 font-medium">{{ $p->refinery_name }}</span>
                                 @endif
-                                <form action="{{ route('old_gold.destroy', $p) }}" method="POST" class="inline" onsubmit="return confirm('Delete old gold purchase {{ $p->receipt_no }}?');">
+                                @if(auth()->user()->hasPermission('oldgold.delete'))
+<form action="{{ route('old_gold.destroy', $p) }}" method="POST" class="inline" onsubmit="return confirm('Delete old gold purchase {{ $p->receipt_no }}?');">
                                     @csrf
                                     @method('DELETE')
                                     <button class="text-xs text-rose-600 hover:underline ml-2">Delete</button>
                                 </form>
+@endif
                             </td>
                         </tr>
                     @endforeach

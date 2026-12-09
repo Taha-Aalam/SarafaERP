@@ -146,16 +146,64 @@ class DatabaseSeeder extends Seeder
             'salary' => 70000,
         ]);
 
-        // Role Permissions
+        // Role Permissions — "area.capability" entries enforced by
+        // User::hasPermission() + the roleperm middleware. Kept in sync
+        // with the add_rbac_permission_matrix data migration.
         foreach ([
             'admin' => ['*'],
-            'manager' => ['pos', 'inventory', 'rates', 'approvals', 'customers', 'reports', 'staff'],
-            'cashier' => ['pos', 'customers', 'schemes', 'repairs'],
-            'salesperson' => ['pos', 'customers', 'custom_orders'],
-            'artisan' => ['manufacturing', 'repairs'],
-            'accountant' => ['accounts', 'reports', 'purchases'],
+            'manager' => [
+                'dashboard.read',
+                'rates.read', 'rates.write', 'rates.approve',
+                'pos.read', 'pos.write', 'pos.approve',
+                'returns.read', 'returns.request', 'returns.approve',
+                'oldgold.read', 'oldgold.write', 'oldgold.approve',
+                'products.read', 'products.write', 'products.delete',
+                'inventory.read', 'inventory.write', 'inventory.delete',
+                'stones.read', 'stones.write', 'stones.delete',
+                'crm.read', 'crm.write', 'crm.loyalty', 'crm.campaign_send', 'crm.delete',
+                'schemes.read', 'schemes.write', 'schemes.collect',
+                'workshop.read', 'workshop.write', 'workshop.delete',
+                'purchases.read', 'purchases.write', 'purchases.delete',
+                'finance.read', 'finance.expense',
+                'staff.read', 'staff.attendance',
+                'branches.read',
+                'approvals.decide',
+                'reports.read',
+            ],
+            'cashier' => [
+                'dashboard.read',
+                'rates.read', 'rates.request',
+                'pos.read', 'pos.write',
+                'returns.read', 'returns.request',
+                'oldgold.read', 'oldgold.write',
+                'inventory.read',
+                'crm.read', 'crm.create_customer',
+                'schemes.read', 'schemes.collect',
+                'workshop.read',
+                'finance.read',
+            ],
+            'salesperson' => [
+                'dashboard.read',
+                'rates.read',
+                'pos.read', 'pos.write',
+                'returns.read', 'returns.request',
+                'oldgold.read',
+                'products.read',
+                'inventory.read',
+                'stones.read',
+                'crm.read', 'crm.write',
+                'schemes.read',
+                'workshop.read', 'workshop.intake',
+            ],
+            'artisan' => [
+                'rates.read',
+                'inventory.read',
+                'stones.read',
+                'workshop.read', 'workshop.own',
+            ],
+            'accountant' => [],
         ] as $role => $perms) {
-            RolePermission::create(['role' => $role, 'permissions' => $perms]);
+            RolePermission::updateOrCreate(['role' => $role], ['permissions' => $perms]);
         }
 
         // 3. Metal Rates (7-day history + today)

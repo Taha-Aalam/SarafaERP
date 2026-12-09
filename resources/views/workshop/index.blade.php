@@ -9,7 +9,8 @@
         <!-- Manufacturing Job -->
         <div class="bg-white rounded-xl border border-slate-200 p-5">
             <h2 class="text-sm font-medium text-slate-800 mb-3">New Karigar manufacturing job</h2>
-            <form action="{{ route('workshop.mfg.store') }}" method="POST" class="space-y-2 text-xs">
+            @if(auth()->user()->hasPermission('workshop.write'))
+<form action="{{ route('workshop.mfg.store') }}" method="POST" class="space-y-2 text-xs">
                 @csrf
                 <div class="grid grid-cols-2 gap-2">
                     <x-field name="branch_id" label="Branch" type="select">
@@ -35,12 +36,14 @@
                 </div>
                 <button class="w-full bg-amber-700 hover:bg-amber-800 min-h-11 text-white py-2 rounded-lg font-medium transition-colors">Issue metal & start job</button>
             </form>
+@endif
         </div>
 
         <!-- Custom Order -->
         <div class="bg-white rounded-xl border border-slate-200 p-5">
             <h2 class="text-sm font-medium text-slate-800 mb-3">New custom jewellery order</h2>
-            <form action="{{ route('workshop.custom.store') }}" method="POST" class="space-y-2 text-xs">
+            @if(auth()->user()->hasAnyPermission(['workshop.write','workshop.intake']))
+<form action="{{ route('workshop.custom.store') }}" method="POST" class="space-y-2 text-xs">
                 @csrf
                 <div class="grid grid-cols-2 gap-2">
                     <x-field name="branch_id" label="Branch" type="select">
@@ -71,12 +74,14 @@
                 </div>
                 <button class="w-full bg-amber-700 hover:bg-amber-800 min-h-11 text-white font-medium py-2 rounded-lg">Create custom order</button>
             </form>
+@endif
         </div>
 
         <!-- Repair Job -->
         <div class="bg-white rounded-xl border border-slate-200 p-5">
             <h2 class="text-sm font-medium text-slate-800 mb-3">Register jewellery repair</h2>
-            <form action="{{ route('workshop.repair.store') }}" method="POST" class="space-y-2 text-xs">
+            @if(auth()->user()->hasPermission('workshop.write'))
+<form action="{{ route('workshop.repair.store') }}" method="POST" class="space-y-2 text-xs">
                 @csrf
                 <div class="grid grid-cols-2 gap-2">
                     <x-field name="branch_id" label="Branch" type="select">
@@ -98,6 +103,7 @@
                 </x-field>
                 <button class="w-full bg-amber-700 hover:bg-amber-800 min-h-11 text-white font-medium py-2 rounded-lg">Log repair job</button>
             </form>
+@endif
         </div>
     </div>
 
@@ -112,7 +118,8 @@
                         <div class="font-medium mt-1">{{ $m->design_name }} ({{ $m->purity }})</div>
                         <div class="text-slate-500">Issued: {{ $m->issued_weight }}g · Artisan: {{ $m->artisan->name ?? '-' }}</div>
                         <div class="mt-2 flex items-center gap-1">
-                            <form action="{{ route('workshop.mfg.stage', $m) }}" method="POST" class="flex gap-1 flex-1">
+                            @if(auth()->user()->hasAnyPermission(['workshop.write','workshop.own']))
+<form action="{{ route('workshop.mfg.stage', $m) }}" method="POST" class="flex gap-1 flex-1">
                                 @csrf
                                 <div class="flex-1">
                                     <x-field name="stage" label="Stage" type="select" id="stage-{{ $m->id }}">
@@ -123,11 +130,14 @@
                                 </div>
                                 <button class="self-end bg-amber-700 hover:bg-amber-800 text-white px-3 py-2 rounded-lg text-xs font-medium transition-colors">Update</button>
                             </form>
-                            <form action="{{ route('workshop.mfg.destroy', $m) }}" method="POST" class="inline" onsubmit="return confirm('Delete manufacturing order {{ $m->job_no }}?');">
+@endif
+                            @if(auth()->user()->hasPermission('workshop.delete'))
+<form action="{{ route('workshop.mfg.destroy', $m) }}" method="POST" class="inline" onsubmit="return confirm('Delete manufacturing order {{ $m->job_no }}?');">
                                 @csrf
                                 @method('DELETE')
                                 <button class="text-rose-600 hover:underline px-1 py-1">Delete</button>
                             </form>
+@endif
                         </div>
                     </div>
                 @endforeach
@@ -143,7 +153,8 @@
                         <div class="font-medium mt-1">{{ $co->title }}</div>
                         <div class="text-slate-500">{{ $co->customer->name ?? '' }} · Est: ₹{{ number_format($co->estimated_amount, 0) }} (Adv: ₹{{ number_format($co->advance_paid, 0) }})</div>
                         <div class="mt-2 flex items-center gap-1">
-                            <form action="{{ route('workshop.custom.status', $co) }}" method="POST" class="flex gap-1 flex-1">
+                            @if(auth()->user()->hasPermission('workshop.write'))
+<form action="{{ route('workshop.custom.status', $co) }}" method="POST" class="flex gap-1 flex-1">
                                 @csrf
                                 <div class="flex-1">
                                     <x-field name="status" label="Status" type="select" id="custom-status-{{ $co->id }}">
@@ -154,11 +165,14 @@
                                 </div>
                                 <button class="self-end bg-amber-700 hover:bg-amber-800 text-white px-3 py-2 rounded-lg text-xs font-medium transition-colors">Save</button>
                             </form>
-                            <form action="{{ route('workshop.custom.destroy', $co) }}" method="POST" class="inline" onsubmit="return confirm('Delete custom order {{ $co->order_no }}?');">
+@endif
+                            @if(auth()->user()->hasPermission('workshop.delete'))
+<form action="{{ route('workshop.custom.destroy', $co) }}" method="POST" class="inline" onsubmit="return confirm('Delete custom order {{ $co->order_no }}?');">
                                 @csrf
                                 @method('DELETE')
                                 <button class="text-rose-600 hover:underline px-1 py-1">Delete</button>
                             </form>
+@endif
                         </div>
                     </div>
                 @endforeach
@@ -174,7 +188,8 @@
                         <div class="font-medium mt-1">{{ $rj->item_description }}</div>
                         <div class="text-slate-500">{{ $rj->customer->name ?? '' }} · Wt: {{ $rj->receiving_weight }}g · ₹{{ number_format($rj->repair_charges, 0) }}</div>
                         <div class="mt-2 flex items-center gap-1">
-                            <form action="{{ route('workshop.repair.status', $rj) }}" method="POST" class="flex gap-1 flex-1">
+                            @if(auth()->user()->hasAnyPermission(['workshop.write','workshop.own']))
+<form action="{{ route('workshop.repair.status', $rj) }}" method="POST" class="flex gap-1 flex-1">
                                 @csrf
                                 <div class="flex-1">
                                     <x-field name="status" label="Status" type="select" id="repair-status-{{ $rj->id }}">
@@ -185,11 +200,14 @@
                                 </div>
                                 <button class="self-end bg-amber-700 hover:bg-amber-800 text-white px-3 py-2 rounded-lg text-xs font-medium transition-colors">Save</button>
                             </form>
-                            <form action="{{ route('workshop.repair.destroy', $rj) }}" method="POST" class="inline" onsubmit="return confirm('Delete repair job {{ $rj->job_no }}?');">
+@endif
+                            @if(auth()->user()->hasPermission('workshop.delete'))
+<form action="{{ route('workshop.repair.destroy', $rj) }}" method="POST" class="inline" onsubmit="return confirm('Delete repair job {{ $rj->job_no }}?');">
                                 @csrf
                                 @method('DELETE')
                                 <button class="text-rose-600 hover:underline px-1 py-1">Delete</button>
                             </form>
+@endif
                         </div>
                     </div>
                 @endforeach

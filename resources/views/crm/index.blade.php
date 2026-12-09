@@ -8,7 +8,8 @@
         <!-- Register customer -->
         <div class="bg-white rounded-xl border border-slate-200 p-5">
             <h2 class="text-base font-medium text-slate-800 mb-3">Register customer</h2>
-            <form action="{{ route('crm.store') }}" method="POST" class="space-y-3 text-xs">
+            @if(auth()->user()->hasAnyPermission(['crm.write','crm.create_customer']))
+<form action="{{ route('crm.store') }}" method="POST" class="space-y-3 text-xs">
                 @csrf
                 <x-field name="name" label="Full name" required />
                 <div class="grid grid-cols-2 gap-2">
@@ -32,6 +33,7 @@
                 <x-field name="address" label="Address" />
                 <button class="w-full bg-amber-700 hover:bg-amber-800 min-h-11 text-white font-medium py-2 rounded-lg">Add customer</button>
             </form>
+@endif
         </div>
 
         <!-- Marketing & Festival Campaigns -->
@@ -57,7 +59,8 @@
             </div>
             <p class="text-xs text-slate-500 mb-3">Send personalized greetings and promotional offers via WhatsApp, SMS, or Email.</p>
 
-            <form action="{{ route('crm.campaigns.store') }}" method="POST" class="space-y-3 text-xs">
+            @if(auth()->user()->hasPermission('crm.write'))
+<form action="{{ route('crm.campaigns.store') }}" method="POST" class="space-y-3 text-xs">
                 @csrf
                 <x-field name="title" label="Campaign title" required :value="'Upcoming Birthday & Milestone Greeting'" />
 
@@ -118,6 +121,7 @@
                     Dispatch campaign
                 </button>
             </form>
+@endif
         </div>
 
         <!-- Birthday & Anniversary Action Hub -->
@@ -180,7 +184,8 @@
                                 <a href="{{ $waUrl }}" target="_blank" rel="noopener noreferrer" class="bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-2 rounded-lg text-xs font-medium flex items-center gap-2 transition-colors" title="Open WhatsApp Chat with pre-filled greeting">
                                     <x-icon name="chat" /> WhatsApp
                                 </a>
-                                <form action="{{ route('crm.campaigns.direct') }}" method="POST" class="inline">
+                                @if(auth()->user()->hasPermission('crm.campaign_send'))
+<form action="{{ route('crm.campaigns.direct') }}" method="POST" class="inline">
                                     @csrf
                                     <input type="hidden" name="customer_id" value="{{ $c->id }}">
                                     <input type="hidden" name="occasion" value="{{ $evt['type'] }}">
@@ -188,6 +193,7 @@
                                     <input type="hidden" name="message" value="{{ $greetingText }}">
                                     <button class="bg-slate-800 hover:bg-slate-900 text-white px-3 py-2 rounded-lg text-xs transition-colors">SMS</button>
                                 </form>
+@endif
                             </div>
                         </div>
                     @empty
@@ -208,11 +214,13 @@
                                 <div class="font-medium text-slate-800">{{ $camp->title }}</div>
                                 <div class="text-xs text-slate-500">{{ $camp->channel }} · Sent to {{ $camp->sent_count }} · {{ ucfirst(str_replace('_', ' ', $camp->occasion)) }}</div>
                             </div>
-                            <form action="{{ route('crm.campaigns.destroy', $camp) }}" method="POST" class="inline" onsubmit="return confirm('Delete campaign {{ $camp->title }}?');">
+                            @if(auth()->user()->hasPermission('crm.campaign_delete'))
+<form action="{{ route('crm.campaigns.destroy', $camp) }}" method="POST" class="inline" onsubmit="return confirm('Delete campaign {{ $camp->title }}?');">
                                 @csrf
                                 @method('DELETE')
                                 <button class="text-xs text-rose-600 hover:underline ml-2">Delete</button>
                             </form>
+@endif
                         </div>
                     @empty
                         <div class="text-xs text-slate-500">No campaigns launched yet.</div>
@@ -257,11 +265,13 @@
                             <td class="px-3 py-2 text-right font-medium text-emerald-700">{{ $c->loyalty_points }} pts</td>
                             <td class="px-3 py-2 text-right text-rose-600">₹{{ number_format($c->outstanding_balance, 0) }}</td>
                             <td class="px-3 py-2 text-right whitespace-nowrap">
-                                <form action="{{ route('crm.customers.destroy', $c) }}" method="POST" class="inline" onsubmit="return confirm('Delete customer {{ $c->name }}?');">
+                                @if(auth()->user()->hasPermission('crm.delete'))
+<form action="{{ route('crm.customers.destroy', $c) }}" method="POST" class="inline" onsubmit="return confirm('Delete customer {{ $c->name }}?');">
                                     @csrf
                                     @method('DELETE')
                                     <button class="text-xs text-rose-600 hover:underline">Delete</button>
                                 </form>
+@endif
                             </td>
                         </tr>
                     @endforeach

@@ -4,10 +4,23 @@ namespace Tests\Feature;
 
 use App\Models\Branch;
 use App\Models\Customer;
+use App\Models\CustomOrder;
+use App\Models\DiamondStone;
+use App\Models\GoldScheme;
+use App\Models\HallmarkRecord;
 use App\Models\InventoryItem;
+use App\Models\ManufacturingOrder;
+use App\Models\MetalRate;
+use App\Models\OldGoldPurchase;
+use App\Models\Product;
+use App\Models\PurchaseInvoice;
+use App\Models\RepairJob;
+use App\Models\Setting;
+use App\Models\Supplier;
 use App\Models\User;
 use App\Services\JewelleryPriceCalculator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class SarafaErpTest extends TestCase
@@ -22,7 +35,7 @@ class SarafaErpTest extends TestCase
 
     public function test_jewellery_price_calculator_matches_example_and_gst_rules(): void
     {
-        $calc = new JewelleryPriceCalculator();
+        $calc = new JewelleryPriceCalculator;
 
         // Example from todo.txt: 10g @ ₹10,000/g + ₹10,000 making + ₹5,000 stone = ₹1,15,000 + 3% GST = ₹1,18,450
         $res = $calc->calculateInvoice([[
@@ -43,7 +56,7 @@ class SarafaErpTest extends TestCase
 
     public function test_old_gold_valuation_calculator(): void
     {
-        $calc = new JewelleryPriceCalculator();
+        $calc = new JewelleryPriceCalculator;
         $res = $calc->calculateOldGold([
             'gross_weight' => 10.5,
             'stone_weight' => 0.5,
@@ -188,7 +201,7 @@ class SarafaErpTest extends TestCase
         $admin = User::where('email', 'admin@sarafaerp.in')->firstOrFail();
         $this->actingAs($admin);
 
-        $rate = \App\Models\MetalRate::firstOrFail();
+        $rate = MetalRate::firstOrFail();
         $rateId = $rate->id;
 
         $response = $this->delete(route('rates.destroy', $rate));
@@ -201,7 +214,7 @@ class SarafaErpTest extends TestCase
         $admin = User::where('email', 'admin@sarafaerp.in')->firstOrFail();
         $this->actingAs($admin);
 
-        $product = \App\Models\Product::firstOrFail();
+        $product = Product::firstOrFail();
         $prodId = $product->id;
 
         $response = $this->delete(route('products.destroy', $product));
@@ -214,7 +227,7 @@ class SarafaErpTest extends TestCase
         $admin = User::where('email', 'admin@sarafaerp.in')->firstOrFail();
         $this->actingAs($admin);
 
-        $item = \App\Models\InventoryItem::firstOrFail();
+        $item = InventoryItem::firstOrFail();
         $itemId = $item->id;
 
         $response = $this->delete(route('inventory.destroy', $item));
@@ -227,8 +240,8 @@ class SarafaErpTest extends TestCase
         $admin = User::where('email', 'admin@sarafaerp.in')->firstOrFail();
         $this->actingAs($admin);
 
-        $product = \App\Models\Product::firstOrFail();
-        $branch = \App\Models\Branch::firstOrFail();
+        $product = Product::firstOrFail();
+        $branch = Branch::firstOrFail();
 
         $response = $this->post(route('inventory.store'), [
             'product_id' => $product->id,
@@ -268,25 +281,25 @@ class SarafaErpTest extends TestCase
         ]);
 
         $postRes->assertRedirect();
-        $this->assertEquals('Royal Heritage Jewellers', \App\Models\Setting::get('business_name'));
+        $this->assertEquals('Royal Heritage Jewellers', Setting::get('business_name'));
 
         $dashRes = $this->get('/');
         $dashRes->assertSee('Royal Heritage Jewellers');
     }
 
-    public function test_all_roles_have_admin_access(): void
+    public function test_roles_are_scoped_by_rbac_matrix(): void
     {
         $sales = User::where('role', 'salesperson')->firstOrFail();
-        $this->assertTrue($sales->hasRole('admin'));
-        $this->assertTrue($sales->hasRole('manager'));
-        $this->assertTrue($sales->hasRole(['admin', 'manager']));
+        $this->assertFalse($sales->hasRole('admin'));
+        $this->assertFalse($sales->hasRole('manager'));
+        $this->assertFalse($sales->hasRole(['admin', 'manager']));
+        $this->assertTrue($sales->hasPermission('pos.write'));
+        $this->assertFalse($sales->hasPermission('security.read'));
 
         $this->actingAs($sales);
-        $res = $this->get('/security');
-        $res->assertStatus(200);
-
-        $resSettings = $this->get('/settings');
-        $resSettings->assertStatus(200);
+        $this->get('/security')->assertForbidden();
+        $this->get('/settings')->assertForbidden();
+        $this->get('/pos')->assertOk();
     }
 
     public function test_delete_operations_across_all_modules(): void
@@ -306,7 +319,7 @@ class SarafaErpTest extends TestCase
 
         // Delete Old Gold Purchase
         $branch = Branch::firstOrFail();
-        $og = \App\Models\OldGoldPurchase::create([
+        $og = OldGoldPurchase::create([
             'receipt_no' => 'OG-DEL-1',
             'branch_id' => $branch->id,
             'item_description' => 'Scrap Gold Ring',
@@ -325,7 +338,7 @@ class SarafaErpTest extends TestCase
         $this->assertDatabaseMissing('old_gold_purchases', ['id' => $og->id]);
 
         // Delete Gold Scheme
-        $scheme = \App\Models\GoldScheme::create([
+        $scheme = GoldScheme::create([
             'scheme_no' => 'SCH-DEL-1',
             'branch_id' => $branch->id,
             'customer_id' => Customer::first()->id,
@@ -342,7 +355,7 @@ class SarafaErpTest extends TestCase
         $this->assertDatabaseMissing('gold_schemes', ['id' => $scheme->id]);
 
         // Delete Diamond Stone
-        $stone = \App\Models\DiamondStone::create([
+        $stone = DiamondStone::create([
             'stone_code' => 'STN-TEST-1',
             'stone_type' => 'Diamond',
             'carat_weight' => 0.5,
@@ -355,7 +368,7 @@ class SarafaErpTest extends TestCase
 
         // Delete Hallmark Record
         $item = InventoryItem::first();
-        $hallmark = \App\Models\HallmarkRecord::create([
+        $hallmark = HallmarkRecord::create([
             'inventory_item_id' => $item->id,
             'center_name' => 'Test Center',
             'dispatch_date' => now(),
@@ -365,12 +378,12 @@ class SarafaErpTest extends TestCase
         $this->assertDatabaseMissing('hallmark_records', ['id' => $hallmark->id]);
 
         // Delete Supplier and Purchase Invoice
-        $supplier = \App\Models\Supplier::create([
+        $supplier = Supplier::create([
             'name' => 'Delete Me Supplier',
             'code' => 'SUP-TEST-1',
             'category' => 'gold_supplier',
         ]);
-        $pi = \App\Models\PurchaseInvoice::create([
+        $pi = PurchaseInvoice::create([
             'bill_no' => 'PUR-TEST-1',
             'supplier_id' => $supplier->id,
             'branch_id' => $branch->id,
@@ -388,7 +401,7 @@ class SarafaErpTest extends TestCase
         $this->assertDatabaseMissing('suppliers', ['id' => $supplier->id]);
 
         // Delete Workshop Orders
-        $mfg = \App\Models\ManufacturingOrder::create([
+        $mfg = ManufacturingOrder::create([
             'job_no' => 'MFG-TEST-1',
             'branch_id' => $branch->id,
             'design_name' => 'Kada',
@@ -401,7 +414,7 @@ class SarafaErpTest extends TestCase
         $this->delete(route('workshop.mfg.destroy', $mfg))->assertRedirect();
         $this->assertDatabaseMissing('manufacturing_orders', ['id' => $mfg->id]);
 
-        $custom = \App\Models\CustomOrder::create([
+        $custom = CustomOrder::create([
             'order_no' => 'ORD-TEST-1',
             'branch_id' => $branch->id,
             'customer_id' => Customer::first()->id,
@@ -415,7 +428,7 @@ class SarafaErpTest extends TestCase
         $this->delete(route('workshop.custom.destroy', $custom))->assertRedirect();
         $this->assertDatabaseMissing('custom_orders', ['id' => $custom->id]);
 
-        $repair = \App\Models\RepairJob::create([
+        $repair = RepairJob::create([
             'job_no' => 'REP-TEST-1',
             'branch_id' => $branch->id,
             'customer_id' => Customer::first()->id,
@@ -432,7 +445,7 @@ class SarafaErpTest extends TestCase
             'branch_id' => $branch->id,
             'name' => 'Temporary Staff',
             'email' => 'tempstaff@test.com',
-            'password' => \Illuminate\Support\Facades\Hash::make('secret'),
+            'password' => Hash::make('secret'),
             'role' => 'salesperson',
             'employee_code' => 'EMP-999',
         ]);
@@ -448,10 +461,10 @@ class SarafaErpTest extends TestCase
         $response = $this->post(route('rates.sync'), ['city' => 'guwahati']);
         $response->assertRedirect();
 
-        $gold24 = \App\Models\MetalRate::latestRate('Gold', '24K');
+        $gold24 = MetalRate::latestRate('Gold', '24K');
         $this->assertGreaterThan(12000, $gold24);
 
-        $silver = \App\Models\MetalRate::latestRate('Silver', '999');
+        $silver = MetalRate::latestRate('Silver', '999');
         $this->assertGreaterThan(150, $silver);
     }
 
@@ -500,4 +513,3 @@ class SarafaErpTest extends TestCase
         $directRes->assertRedirect();
     }
 }
-

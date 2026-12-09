@@ -15,9 +15,14 @@
             </x-field>
         </form>
         <div class="flex items-center gap-2 text-xs">
-            @if($pendingApprovals > 0)
+            @if($pendingApprovals > 0 && auth()->user()->hasPermission('security.read'))
                 <a href="{{ route('admin.security') }}" class="inline-flex items-center gap-2 px-3 py-2 rounded-md text-xs text-amber-700 bg-amber-50 hover:bg-amber-100">
                     <x-icon name="alert" /> {{ $pendingApprovals }} pending approvals
+                </a>
+            @endif
+            @if(auth()->user()->hasPermission('approvals.decide'))
+                <a href="{{ route('approvals.index') }}" class="inline-flex items-center gap-2 px-3 py-2 rounded-md text-xs text-amber-700 bg-amber-50 hover:bg-amber-100">
+                    <x-icon name="alert" /> Pending approvals ({{ $pendingApprovals }})
                 </a>
             @endif
             @if($lowConsumables > 0)

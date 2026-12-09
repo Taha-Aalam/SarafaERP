@@ -8,7 +8,8 @@
     <div class="space-y-6">
         <div class="bg-white rounded-xl border border-slate-200 p-5">
             <h2 class="text-base font-medium text-slate-800 mb-3">Add certified diamond / gemstone</h2>
-            <form action="{{ route('stones.store') }}" method="POST" class="space-y-3 text-xs">
+            @if(auth()->user()->hasPermission('stones.write'))
+<form action="{{ route('stones.store') }}" method="POST" class="space-y-3 text-xs">
                 @csrf
                 <div class="grid grid-cols-3 gap-2">
                     <x-field name="stone_type" label="Stone type" type="select">
@@ -32,6 +33,7 @@
                 </div>
                 <button class="w-full bg-amber-700 hover:bg-amber-800 min-h-11 text-white font-medium py-2 rounded-lg">Add stone to vault</button>
             </form>
+@endif
         </div>
 
         <div class="bg-white rounded-xl border border-slate-200 p-5">
@@ -57,11 +59,13 @@
                                 <td class="px-2 py-2 text-right font-medium">₹{{ number_format($s->selling_price, 0) }}</td>
                                 <td class="px-2 py-2 text-center"><span class="px-2 py-1 rounded-md bg-slate-100">{{ $s->status }}</span></td>
                                 <td class="px-2 py-2 text-right whitespace-nowrap">
-                                    <form action="{{ route('stones.destroy', $s) }}" method="POST" class="inline" onsubmit="return confirm('Delete diamond/gemstone {{ $s->stone_code }}?');">
+                                    @if(auth()->user()->hasPermission('stones.delete'))
+<form action="{{ route('stones.destroy', $s) }}" method="POST" class="inline" onsubmit="return confirm('Delete diamond/gemstone {{ $s->stone_code }}?');">
                                         @csrf
                                         @method('DELETE')
                                         <button class="text-rose-700 hover:underline">Delete</button>
                                     </form>
+@endif
                                 </td>
                             </tr>
                         @endforeach
@@ -75,7 +79,8 @@
     <div class="space-y-6">
         <div class="bg-white rounded-xl border border-slate-200 p-5">
             <h2 class="text-base font-medium text-slate-800 mb-3">BIS hallmarking & HUID dispatch / registration</h2>
-            <form action="{{ route('hallmark.store') }}" method="POST" class="space-y-3 text-xs">
+            @if(auth()->user()->hasPermission('stones.write'))
+<form action="{{ route('hallmark.store') }}" method="POST" class="space-y-3 text-xs">
                 @csrf
                 <x-field name="inventory_item_id" label="Item" type="select" required>
                     @foreach($items as $it)
@@ -98,6 +103,7 @@
                 </x-field>
                 <button class="w-full bg-amber-700 hover:bg-amber-800 min-h-11 text-white py-2 rounded-lg font-medium">Save hallmark record</button>
             </form>
+@endif
         </div>
 
         <div class="bg-white rounded-xl border border-slate-200 p-5">
@@ -121,11 +127,13 @@
                                 <td class="px-2 py-2 font-mono font-medium text-slate-800">{{ $h->huid ?? '-' }}</td>
                                 <td class="px-2 py-2 text-center"><span class="px-2 py-1 rounded-md bg-emerald-100 text-emerald-700">{{ ucfirst($h->status) }}</span></td>
                                 <td class="px-2 py-2 text-right whitespace-nowrap">
-                                    <form action="{{ route('hallmark.destroy', $h) }}" method="POST" class="inline" onsubmit="return confirm('Delete hallmark record #{{ $h->id }}?');">
+                                    @if(auth()->user()->hasPermission('stones.delete'))
+<form action="{{ route('hallmark.destroy', $h) }}" method="POST" class="inline" onsubmit="return confirm('Delete hallmark record #{{ $h->id }}?');">
                                         @csrf
                                         @method('DELETE')
                                         <button class="text-rose-700 hover:underline">Delete</button>
                                     </form>
+@endif
                                 </td>
                             </tr>
                         @endforeach

@@ -7,7 +7,8 @@
     <div class="space-y-6">
         <div class="bg-white rounded-xl border border-slate-200 p-5">
             <h2 class="text-sm font-medium text-slate-800 mb-3">Register staff or employee</h2>
-            <form action="{{ route('admin.staff.store') }}" method="POST" class="space-y-3 text-xs">
+            @if(auth()->user()->hasPermission('staff.write'))
+<form action="{{ route('admin.staff.store') }}" method="POST" class="space-y-3 text-xs">
                 @csrf
                 <x-field name="name" label="Full name" required />
                 <div class="grid grid-cols-2 gap-2">
@@ -37,11 +38,13 @@
                     <x-icon name="plus" /> Add staff
                 </button>
             </form>
+@endif
         </div>
 
         <div class="bg-white rounded-xl border border-slate-200 p-5">
             <h2 class="text-sm font-medium text-slate-800 mb-3">Mark today's attendance</h2>
-            <form action="{{ route('admin.attendance') }}" method="POST" class="space-y-3 text-xs">
+            @if(auth()->user()->hasAnyPermission(['staff.attendance','staff.write']))
+<form action="{{ route('admin.attendance') }}" method="POST" class="space-y-3 text-xs">
                 @csrf
                 <x-field name="user_id" label="Employee" type="select">
                     @foreach($users as $u)
@@ -64,6 +67,7 @@
                     <x-icon name="check" /> Mark attendance
                 </button>
             </form>
+@endif
         </div>
     </div>
 
@@ -86,11 +90,13 @@
                         <td class="px-3 py-2 text-right font-medium">₹{{ number_format($u->monthly_target, 0) }}</td>
                         <td class="px-3 py-2 text-right whitespace-nowrap">
                             @if(auth()->id() !== $u->id)
-                                <form action="{{ route('admin.staff.destroy', $u) }}" method="POST" class="inline" onsubmit="return confirm('Delete employee {{ $u->name }}?');">
+                                @if(auth()->user()->hasPermission('staff.delete'))
+<form action="{{ route('admin.staff.destroy', $u) }}" method="POST" class="inline" onsubmit="return confirm('Delete employee {{ $u->name }}?');">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="text-rose-600 hover:underline">Delete</button>
                                 </form>
+@endif
                             @else
                                 <span class="text-slate-500">Current</span>
                             @endif

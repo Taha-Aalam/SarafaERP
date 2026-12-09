@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ApprovalRequest;
 use App\Models\Branch;
 use App\Models\Customer;
 use App\Models\MetalRate;
@@ -64,7 +65,10 @@ class OldGoldController extends Controller
                 number_format($approvedRate, 2), number_format((float) $calc['applied_rate'], 2), Auth::user()->name
             ));
         }
-        $isManager = Auth::user()->hasRole(['admin', 'manager']);
+        // Only the admin (owner) auto-approves at creation; everyone else
+        // (cashier, manager) creates a pending purchase for a different
+        // approver to approve via the approvals workflow (SoD).
+        $isAdmin = Auth::user()->hasRole('admin');
 
         $record = OldGoldPurchase::create([
             'receipt_no' => 'OGP-'.strtoupper(Str::random(6)),
@@ -83,9 +87,21 @@ class OldGoldController extends Controller
             'valuation_amount' => $calc['valuation_amount'],
             'settlement_type' => $data['settlement_type'],
             'customer_declaration' => true,
-            'status' => $isManager ? 'approved' : 'pending_approval',
-            'approved_by' => $isManager ? Auth::id() : null,
+            'status' => $isAdmin ? 'approved' : 'pending_approval',
+            'approved_by' => $isAdmin ? Auth::id() : null,
         ]);
+
+        if (! $isAdmin) {
+            ApprovalRequest::create([
+                'branch_id' => $record->branch_id,
+                'type' => 'old_gold',
+                'subject_type' => OldGoldPurchase::class,
+                'subject_id' => $record->id,
+                'requested_by' => Auth::id(),
+                'reason' => "Old gold purchase {$record->receipt_no} valuation ₹{$record->valuation_amount}",
+                'payload' => ['old_gold_purchase_id' => $record->id, 'valuation_amount' => $record->valuation_amount],
+            ]);
+        }
 
         AuditService::log('OldGold', 'create', "Registered old gold purchase {$record->receipt_no} (₹{$record->valuation_amount})", $record);
 

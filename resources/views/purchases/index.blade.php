@@ -7,7 +7,8 @@
     <div class="space-y-6">
         <div class="bg-white rounded-xl border border-slate-200 p-5">
             <h2 class="text-base font-medium text-slate-800 mb-3">Record purchase invoice</h2>
-            <form action="{{ route('purchases.store') }}" method="POST" class="space-y-3 text-xs">
+            @if(auth()->user()->hasPermission('purchases.write'))
+<form action="{{ route('purchases.store') }}" method="POST" class="space-y-3 text-xs">
                 @csrf
                 <x-field name="supplier_id" label="Supplier" type="select" required>
                     @foreach($suppliers as $s)
@@ -37,11 +38,13 @@
                 </div>
                 <button class="w-full bg-amber-700 hover:bg-amber-800 min-h-11 text-white font-medium py-2 rounded-lg">Save purchase bill</button>
             </form>
+@endif
         </div>
 
         <div class="bg-white rounded-xl border border-slate-200 p-5">
             <h2 class="text-base font-medium text-slate-800 mb-3">Add new supplier</h2>
-            <form action="{{ route('suppliers.store') }}" method="POST" class="space-y-3 text-xs">
+            @if(auth()->user()->hasPermission('purchases.write'))
+<form action="{{ route('suppliers.store') }}" method="POST" class="space-y-3 text-xs">
                 @csrf
                 <x-field name="name" label="Supplier name" type="text" required />
                 <div class="grid grid-cols-2 gap-2">
@@ -56,6 +59,7 @@
                 </x-field>
                 <button class="w-full bg-amber-700 hover:bg-amber-800 min-h-11 text-white font-medium py-2 rounded-lg">Register supplier</button>
             </form>
+@endif
         </div>
     </div>
 
@@ -77,7 +81,8 @@
                             <td class="px-2 py-2 text-right text-rose-600 font-medium">₹{{ number_format($due, 0) }}</td>
                             <td class="px-2 py-2 text-right whitespace-nowrap">
                                 @if($due > 0)
-                                    <form action="{{ route('suppliers.pay') }}" method="POST" class="inline-flex items-end gap-2">
+                                    @if(auth()->user()->hasPermission('purchases.pay'))
+<form action="{{ route('suppliers.pay') }}" method="POST" class="inline-flex items-end gap-2">
                                         @csrf
                                         <input type="hidden" name="purchase_invoice_id" value="{{ $pi->id }}">
                                         <input type="hidden" name="method" value="bank_transfer">
@@ -87,14 +92,17 @@
                                         </div>
                                         <button class="bg-emerald-700 hover:bg-emerald-800 text-white px-2 py-1 rounded-lg text-xs transition-colors">Pay</button>
                                     </form>
+@endif
                                 @else
                                     <span class="text-emerald-700 font-medium text-xs">Paid</span>
                                 @endif
-                                <form action="{{ route('purchases.destroy', $pi) }}" method="POST" class="inline" onsubmit="return confirm('Delete purchase bill {{ $pi->bill_no }}?');">
+                                @if(auth()->user()->hasPermission('purchases.delete'))
+<form action="{{ route('purchases.destroy', $pi) }}" method="POST" class="inline" onsubmit="return confirm('Delete purchase bill {{ $pi->bill_no }}?');">
                                     @csrf
                                     @method('DELETE')
                                     <button class="text-xs text-rose-600 hover:underline ml-2">Delete</button>
                                 </form>
+@endif
                             </td>
                         </tr>
                     @endforeach
@@ -116,11 +124,13 @@
                             <td class="px-2 py-2 text-right">₹{{ number_format($s->purchase_invoices_sum_total_amount ?? 0, 0) }}</td>
                             <td class="px-2 py-2 text-right text-rose-600 font-medium">₹{{ number_format(($s->purchase_invoices_sum_total_amount ?? 0) - ($s->purchase_invoices_sum_paid_amount ?? 0), 0) }}</td>
                             <td class="px-2 py-2 text-right whitespace-nowrap">
-                                <form action="{{ route('suppliers.destroy', $s) }}" method="POST" class="inline" onsubmit="return confirm('Delete supplier {{ $s->name }}?');">
+                                @if(auth()->user()->hasPermission('purchases.delete'))
+<form action="{{ route('suppliers.destroy', $s) }}" method="POST" class="inline" onsubmit="return confirm('Delete supplier {{ $s->name }}?');">
                                     @csrf
                                     @method('DELETE')
                                     <button class="text-xs text-rose-600 hover:underline">Delete</button>
                                 </form>
+@endif
                             </td>
                         </tr>
                     @endforeach

@@ -18,9 +18,15 @@ class WorkshopController extends Controller
 {
     public function index()
     {
-        $manufacturingOrders = ManufacturingOrder::with(['branch', 'artisan'])->latest()->get();
+        // Artisans see only their own jobs (assigned manufacturing/repairs).
+        $isArtisan = Auth::user()->hasRole('artisan');
+        $manufacturingOrders = ManufacturingOrder::with(['branch', 'artisan'])
+            ->when($isArtisan, fn ($q) => $q->where('artisan_id', Auth::id()))
+            ->latest()->get();
         $customOrders = CustomOrder::with(['branch', 'customer'])->latest()->get();
-        $repairJobs = RepairJob::with(['branch', 'customer', 'artisan'])->latest()->get();
+        $repairJobs = RepairJob::with(['branch', 'customer', 'artisan'])
+            ->when($isArtisan, fn ($q) => $q->where('artisan_id', Auth::id()))
+            ->latest()->get();
         $branches = Branch::where('is_active', true)->get();
         $customers = Customer::orderBy('name')->get();
         $artisans = User::where('role', 'artisan')->get();
@@ -62,6 +68,10 @@ class WorkshopController extends Controller
 
     public function updateManufacturingStage(ManufacturingOrder $order, Request $request)
     {
+        // Artisans (workshop.own, no workshop.write) may advance only their own jobs.
+        if (! Auth::user()->hasPermission('workshop.write') && (int) $order->artisan_id !== Auth::id()) {
+            abort(403, 'Artisans can advance only their own jobs.');
+        }
         $data = $request->validate([
             'stage' => 'required|string',
             'actual_weight' => 'nullable|numeric|min:0',
@@ -129,6 +139,10 @@ class WorkshopController extends Controller
 
     public function updateCustomOrderStatus(CustomOrder $order, Request $request)
     {
+        // Custom orders carry no artisan assignment; status changes need workshop.write.
+        if (! Auth::user()->hasPermission('workshop.write')) {
+            abort(403, 'You do not have permission to update custom orders.');
+        }
         $order->update(['status' => $request->validate(['status' => 'required|string'])['status']]);
 
         return back()->with('success', "Custom order {$order->order_no} updated.");
@@ -157,6 +171,10 @@ class WorkshopController extends Controller
 
     public function updateRepairStatus(RepairJob $repairJob, Request $request)
     {
+        // Artisans (workshop.own, no workshop.write) may advance only their own jobs.
+        if (! Auth::user()->hasPermission('workshop.write') && (int) $repairJob->artisan_id !== Auth::id()) {
+            abort(403, 'Artisans can advance only their own jobs.');
+        }
         $data = $request->validate([
             'status' => 'required|string',
             'paid_amount' => 'nullable|numeric|min:0',

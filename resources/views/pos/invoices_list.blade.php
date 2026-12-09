@@ -38,16 +38,20 @@
                             <td class="px-3 py-2 text-right space-x-2">
                                 <a href="{{ route('pos.invoice', $inv) }}" class="text-xs text-slate-600 hover:underline">Print</a>
                                 @if($inv->status !== 'cancelled')
-                                    <form action="{{ route('pos.cancel', $inv) }}" method="POST" class="inline">
+                                    @if(auth()->user()->hasPermission('pos.approve'))
+<form action="{{ route('pos.cancel', $inv) }}" method="POST" class="inline">
                                         @csrf
                                         <button class="text-xs text-rose-600 hover:underline">Cancel</button>
                                     </form>
+@endif
                                 @endif
-                                <form action="{{ route('pos.invoices.destroy', $inv) }}" method="POST" class="inline" onsubmit="return confirm('Delete invoice {{ $inv->invoice_no }}? This will restore stock.');">
+                                @if(auth()->user()->hasPermission('pos.delete'))
+<form action="{{ route('pos.invoices.destroy', $inv) }}" method="POST" class="inline" onsubmit="return confirm('Delete invoice {{ $inv->invoice_no }}? This will restore stock.');">
                                     @csrf
                                     @method('DELETE')
                                     <button class="text-xs text-rose-700 font-medium hover:underline">Delete</button>
                                 </form>
+@endif
                             </td>
                         </tr>
                     @endforeach
@@ -60,7 +64,8 @@
     <div class="space-y-6">
         <div class="bg-white rounded-xl border border-slate-200 p-5">
             <h2 class="text-base font-medium text-slate-800 mb-3">Register sales return / exchange</h2>
-            <form action="{{ route('pos.returns.store') }}" method="POST" class="space-y-3 text-sm">
+            @if(auth()->user()->hasAnyPermission(['returns.request','returns.approve']))
+<form action="{{ route('pos.returns.store') }}" method="POST" class="space-y-3 text-sm">
                 @csrf
                 <x-field name="invoice_id" label="Original invoice" type="select" required>
                     @foreach($invoices as $inv)
@@ -86,6 +91,7 @@
                 <x-field name="reason" label="Return reason" required placeholder="Reason" />
                 <button class="w-full bg-amber-700 hover:bg-amber-800 min-h-11 text-white py-2 rounded-lg text-sm font-medium">Submit return</button>
             </form>
+@endif
         </div>
 
         <div class="bg-white rounded-xl border border-slate-200 p-5">
@@ -99,11 +105,13 @@
                         </div>
                         <div class="text-right flex items-center gap-2">
                             <span class="font-medium">₹{{ number_format($ret->refund_amount, 0) }}</span>
-                            <form action="{{ route('pos.returns.destroy', $ret) }}" method="POST" class="inline" onsubmit="return confirm('Delete return record {{ $ret->return_no }}?');">
+                            @if(auth()->user()->hasPermission('returns.delete'))
+<form action="{{ route('pos.returns.destroy', $ret) }}" method="POST" class="inline" onsubmit="return confirm('Delete return record {{ $ret->return_no }}?');">
                                 @csrf
                                 @method('DELETE')
                                 <button class="text-xs text-rose-600 hover:underline">Delete</button>
                             </form>
+@endif
                         </div>
                     </div>
                 @empty

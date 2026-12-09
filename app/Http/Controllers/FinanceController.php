@@ -17,24 +17,39 @@ class FinanceController extends Controller
 {
     public function index()
     {
-        $accounts = FinancialAccount::all();
-        $vouchers = Voucher::with(['account', 'contraAccount', 'branch'])->latest('voucher_date')->take(25)->get();
-        $expenses = Expense::with('branch')->latest('expense_date')->take(20)->get();
+        // Cashiers see their own branch, current day only.
+        $user = Auth::user();
+        $isCashier = $user->hasRole('cashier');
+        $branchId = $isCashier ? $user->branch_id : null;
+
+        // Scoped cashiers never receive the chart of accounts at all —
+        // neither loaded nor passed to the view (server-side restriction).
+        $accounts = $isCashier ? collect() : FinancialAccount::all();
+        $showAccountsChart = ! $isCashier;
+        $vouchers = Voucher::with(['account', 'contraAccount', 'branch'])
+            ->when($isCashier, fn ($q) => $q->where('branch_id', $branchId)->whereDate('voucher_date', today()))
+            ->latest('voucher_date')->take(25)->get();
+        $expenses = Expense::with('branch')
+            ->when($isCashier, fn ($q) => $q->where('branch_id', $branchId)->whereDate('expense_date', today()))
+            ->latest('expense_date')->take(20)->get();
         $branches = Branch::where('is_active', true)->get();
 
-        $totalSales = Invoice::where('status', '!=', 'cancelled')->sum('grand_total');
-        $totalMakingRevenue = Invoice::where('status', '!=', 'cancelled')->sum('making_total');
-        $totalPurchases = PurchaseInvoice::sum('total_amount');
-        $totalExpenses = Expense::sum('amount');
-        $totalCgst = Invoice::where('status', '!=', 'cancelled')->sum('cgst_amount');
-        $totalSgst = Invoice::where('status', '!=', 'cancelled')->sum('sgst_amount');
-        $totalIgst = Invoice::where('status', '!=', 'cancelled')->sum('igst_amount');
-        $inputGst = PurchaseInvoice::sum('gst_amount');
-        $netReceivables = Invoice::where('status', '!=', 'cancelled')->sum('balance_due');
-        $netPayables = PurchaseInvoice::selectRaw('COALESCE(SUM(total_amount - paid_amount), 0) as due')->value('due');
+        $invoiceBase = Invoice::where('status', '!=', 'cancelled')
+            ->when($isCashier, fn ($q) => $q->where('branch_id', $branchId)->whereDate('billed_at', today()));
+        $totalSales = (clone $invoiceBase)->sum('grand_total');
+        $totalMakingRevenue = (clone $invoiceBase)->sum('making_total');
+        $totalPurchases = PurchaseInvoice::when($isCashier, fn ($q) => $q->where('branch_id', $branchId)->whereDate('bill_date', today()))->sum('total_amount');
+        $totalExpenses = Expense::when($isCashier, fn ($q) => $q->where('branch_id', $branchId)->whereDate('expense_date', today()))->sum('amount');
+        $totalCgst = (clone $invoiceBase)->sum('cgst_amount');
+        $totalSgst = (clone $invoiceBase)->sum('sgst_amount');
+        $totalIgst = (clone $invoiceBase)->sum('igst_amount');
+        $inputGst = PurchaseInvoice::when($isCashier, fn ($q) => $q->where('branch_id', $branchId)->whereDate('bill_date', today()))->sum('gst_amount');
+        $netReceivables = (clone $invoiceBase)->sum('balance_due');
+        $netPayables = PurchaseInvoice::when($isCashier, fn ($q) => $q->where('branch_id', $branchId)->whereDate('bill_date', today()))
+            ->selectRaw('COALESCE(SUM(total_amount - paid_amount), 0) as due')->value('due');
 
         return view('finance.index', compact(
-            'accounts', 'vouchers', 'expenses', 'branches',
+            'accounts', 'showAccountsChart', 'vouchers', 'expenses', 'branches',
             'totalSales', 'totalMakingRevenue', 'totalPurchases', 'totalExpenses',
             'totalCgst', 'totalSgst', 'totalIgst', 'inputGst', 'netReceivables', 'netPayables'
         ));
@@ -53,7 +68,7 @@ class FinanceController extends Controller
         ]);
 
         $voucher = Voucher::create($data + [
-            'voucher_no' => 'VCH-' . strtoupper(Str::random(6)),
+            'voucher_no' => 'VCH-'.strtoupper(Str::random(6)),
             'created_by' => Auth::id(),
         ]);
 
@@ -79,6 +94,7 @@ class FinanceController extends Controller
         ]);
 
         Expense::create($data + ['created_by' => Auth::id()]);
+
         return back()->with('success', 'Expense recorded.');
     }
 
@@ -101,4 +117,3 @@ class FinanceController extends Controller
         return back()->with('success', "Expense {$category} (₹{$amount}) deleted.");
     }
 }
-

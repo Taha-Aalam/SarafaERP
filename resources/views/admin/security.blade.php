@@ -23,16 +23,20 @@
                             </td>
                             <td class="px-3 py-2 text-right space-x-1">
                                 @if($ap->status === 'pending')
-                                    <form action="{{ route('admin.approvals.decide', $ap) }}" method="POST" class="inline">
+                                    @if(auth()->user()->hasPermission('approvals.decide'))
+<form action="{{ route('admin.approvals.decide', $ap) }}" method="POST" class="inline">
                                         @csrf
                                         <input type="hidden" name="status" value="approved">
                                         <button type="submit" class="inline-flex items-center gap-2 bg-amber-700 hover:bg-amber-800 min-h-11 text-white px-3 py-2 rounded-lg text-xs font-medium"><x-icon name="check" /> Approve</button>
                                     </form>
-                                    <form action="{{ route('admin.approvals.decide', $ap) }}" method="POST" class="inline">
+@endif
+                                    @if(auth()->user()->hasPermission('approvals.decide'))
+<form action="{{ route('admin.approvals.decide', $ap) }}" method="POST" class="inline">
                                         @csrf
                                         <input type="hidden" name="status" value="rejected">
                                         <button type="submit" class="inline-flex items-center gap-2 bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 px-3 py-2 rounded-lg text-xs font-medium">Reject</button>
                                     </form>
+@endif
                                 @endif
                             </td>
                         </tr>
@@ -62,12 +66,35 @@
         <!-- Login history and role matrix -->
         <div class="space-y-6">
             <div class="bg-white rounded-xl border border-slate-200 p-5">
-                <h3 class="text-sm font-medium text-slate-800 mb-3">Role-based permissions matrix</h3>
-                <div class="space-y-2 text-xs">
+                <h3 class="text-sm font-medium text-slate-800 mb-3">Enforced role permissions matrix</h3>
+                <p class="text-xs text-slate-500 mb-3">Rendered from the same <code>role_permissions</code> source the authorization middleware enforces. Levels: R read · W write · A approve · — none.</p>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs">
+                        <thead>
+                            <tr class="text-left text-slate-500">
+                                <th scope="col" class="py-1 pr-2">Area</th>
+                                @foreach($roles as $role)
+                                    <th scope="col" class="py-1 px-2 text-center capitalize">{{ $role }}</th>
+                                @endforeach
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            @foreach($areas as $area)
+                                <tr>
+                                    <td class="py-1 pr-2 font-medium text-slate-800">{{ $area }}</td>
+                                    @foreach($roles as $role)
+                                        <td class="py-1 px-2 text-center text-slate-600">{{ $permissionMatrix[$area][$role] ?? '—' }}</td>
+                                    @endforeach
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+                <div class="space-y-2 text-xs mt-4">
                     @foreach($rolePermissions as $rp)
-                        <div class="flex justify-between border-b border-slate-100 pb-1">
-                            <span class="font-medium text-slate-800">{{ $rp->role }}</span>
-                            <span class="text-slate-600">{{ implode(', ', $rp->permissions) }}</span>
+                        <div class="flex justify-between gap-3 border-b border-slate-100 pb-1">
+                            <span class="font-medium text-slate-800 shrink-0">{{ $rp->role }}</span>
+                            <span class="text-slate-600 text-right">{{ implode(', ', $rp->permissions) ?: '— (default deny)' }}</span>
                         </div>
                     @endforeach
                 </div>

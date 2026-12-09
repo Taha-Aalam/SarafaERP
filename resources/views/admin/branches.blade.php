@@ -6,7 +6,8 @@
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
     <div class="bg-white rounded-xl border border-slate-200 p-5 h-fit">
         <h2 class="text-base font-medium text-slate-800 mb-3">Register new showroom</h2>
-        <form action="{{ route('admin.branches.store') }}" method="POST" class="space-y-3 text-xs">
+        @if(auth()->user()->hasPermission('branches.write'))
+<form action="{{ route('admin.branches.store') }}" method="POST" class="space-y-3 text-xs">
             @csrf
             <x-field name="name" label="Showroom name" required />
             <div class="grid grid-cols-2 gap-2">
@@ -23,6 +24,7 @@
                 <x-icon name="plus" /> Add branch
             </button>
         </form>
+@endif
     </div>
 
     <div class="lg:col-span-2 space-y-4">
@@ -38,11 +40,13 @@
                             @if($b->is_head_office)
                                 <span class="px-2 py-1 text-xs rounded-md bg-amber-100 text-amber-800 font-medium">Head office</span>
                             @else
-                                <form action="{{ route('admin.branches.destroy', $b) }}" method="POST" class="inline" onsubmit="return confirm('Delete branch {{ $b->name }}?');">
+                                @if(auth()->user()->hasPermission('branches.delete'))
+<form action="{{ route('admin.branches.destroy', $b) }}" method="POST" class="inline" onsubmit="return confirm('Delete branch {{ $b->name }}?');">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="text-xs text-rose-600 hover:underline">Delete</button>
                                 </form>
+@endif
                             @endif
                         </div>
                     </div>

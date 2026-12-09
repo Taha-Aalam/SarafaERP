@@ -35,7 +35,8 @@
         <div class="space-y-6">
             <div class="bg-white rounded-xl border border-slate-200 p-5">
                 <h2 class="text-sm font-medium text-slate-800 mb-3">Post payment / receipt / journal voucher</h2>
-                <form action="{{ route('finance.vouchers.store') }}" method="POST" class="space-y-3 text-xs">
+                @if(auth()->user()->hasPermission('finance.approve'))
+<form action="{{ route('finance.vouchers.store') }}" method="POST" class="space-y-3 text-xs">
                     @csrf
                     <div class="grid grid-cols-2 gap-2">
                         <x-field name="branch_id" label="Branch" type="select" :id="'voucher-branch-id'">
@@ -58,11 +59,13 @@
                     <x-field name="narration" label="Narration" required :id="'voucher-narration'" />
                     <button class="w-full bg-amber-700 hover:bg-amber-800 min-h-11 text-white font-medium py-2 rounded-lg">Post voucher</button>
                 </form>
+@endif
             </div>
 
             <div class="bg-white rounded-xl border border-slate-200 p-5">
                 <h2 class="text-sm font-medium text-slate-800 mb-3">Record showroom expense</h2>
-                <form action="{{ route('finance.expenses.store') }}" method="POST" class="space-y-3 text-xs">
+                @if(auth()->user()->hasAnyPermission(['finance.expense','finance.approve']))
+<form action="{{ route('finance.expenses.store') }}" method="POST" class="space-y-3 text-xs">
                     @csrf
                     <x-field name="branch_id" label="Branch" type="select" :id="'expense-branch-id'">
                         @foreach($branches as $b)<option value="{{ $b->id }}">{{ $b->name }}</option>@endforeach
@@ -80,11 +83,13 @@
                     <x-field name="description" label="Description" required :id="'expense-description'" />
                     <button class="w-full bg-amber-700 hover:bg-amber-800 min-h-11 text-white font-medium py-2 rounded-lg transition-colors">Save expense</button>
                 </form>
+@endif
             </div>
         </div>
 
         <!-- Chart of Accounts & Vouchers -->
         <div class="lg:col-span-2 space-y-6">
+            @if($showAccountsChart ?? true)
             <div class="bg-white rounded-xl border border-slate-200 p-5">
                 <h2 class="text-base font-medium text-slate-800 mb-3">Cashbook, bankbook & trial balance accounts</h2>
                 <table class="w-full text-xs">
@@ -101,6 +106,7 @@
                     </tbody>
                 </table>
             </div>
+            @endif
 
             <div class="bg-white rounded-xl border border-slate-200 p-5">
                 <h2 class="text-base font-medium text-slate-800 mb-3">Recent financial vouchers</h2>
@@ -114,11 +120,13 @@
                                 <td class="px-2 py-2">{{ $v->narration }}</td>
                                 <td class="px-2 py-2 text-right font-medium">₹{{ number_format($v->amount, 2) }}</td>
                                 <td class="px-2 py-2 text-right whitespace-nowrap">
-                                    <form action="{{ route('finance.vouchers.destroy', $v) }}" method="POST" class="inline" onsubmit="return confirm('Delete voucher {{ $v->voucher_no }}?');">
+                                    @if(auth()->user()->hasPermission('finance.delete'))
+<form action="{{ route('finance.vouchers.destroy', $v) }}" method="POST" class="inline" onsubmit="return confirm('Delete voucher {{ $v->voucher_no }}?');">
                                         @csrf
                                         @method('DELETE')
                                         <button class="text-rose-600 hover:underline">Delete</button>
                                     </form>
+@endif
                                 </td>
                             </tr>
                         @endforeach
@@ -136,11 +144,13 @@
                                 <td class="px-2 py-2">{{ $e->description }}</td>
                                 <td class="px-2 py-2 text-right font-medium">₹{{ number_format($e->amount, 2) }}</td>
                                 <td class="px-2 py-2 text-right whitespace-nowrap">
-                                    <form action="{{ route('finance.expenses.destroy', $e) }}" method="POST" class="inline" onsubmit="return confirm('Delete expense {{ $e->category }}?');">
+                                    @if(auth()->user()->hasPermission('finance.delete'))
+<form action="{{ route('finance.expenses.destroy', $e) }}" method="POST" class="inline" onsubmit="return confirm('Delete expense {{ $e->category }}?');">
                                         @csrf
                                         @method('DELETE')
                                         <button class="text-rose-600 hover:underline">Delete</button>
                                     </form>
+@endif
                                 </td>
                             </tr>
                         @endforeach
