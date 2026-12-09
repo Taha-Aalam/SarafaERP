@@ -9,6 +9,7 @@ use App\Models\Supplier;
 use App\Models\SupplierPayment;
 use App\Services\AuditService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class PurchaseSupplierController extends Controller
@@ -40,7 +41,7 @@ class PurchaseSupplierController extends Controller
         ]);
 
         $next = (Supplier::max('id') ?? 0) + 1;
-        $data['code'] = 'SUP-' . str_pad($next, 3, '0', STR_PAD_LEFT);
+        $data['code'] = 'SUP-'.str_pad($next, 3, '0', STR_PAD_LEFT);
         Supplier::create($data);
 
         return back()->with('success', 'Supplier registered.');
@@ -64,10 +65,11 @@ class PurchaseSupplierController extends Controller
 
         $paid = (float) ($data['paid_amount'] ?? 0);
         $total = (float) $data['total_amount'];
+        abort_if($paid > $total, 422, 'Paid amount cannot exceed the bill total.');
         $status = $paid >= $total ? 'paid' : ($paid > 0 ? 'partial' : 'unpaid');
 
         $inv = PurchaseInvoice::create($data + [
-            'bill_no' => 'PUR-' . strtoupper(Str::random(6)),
+            'bill_no' => 'PUR-'.strtoupper(Str::random(6)),
             'paid_amount' => $paid,
             'status' => $status,
         ]);
@@ -97,21 +99,29 @@ class PurchaseSupplierController extends Controller
             'payment_date' => 'required|date',
         ]);
 
-        $inv = PurchaseInvoice::findOrFail($data['purchase_invoice_id']);
-        SupplierPayment::create([
-            'supplier_id' => $inv->supplier_id,
-            'purchase_invoice_id' => $inv->id,
-            'amount' => $data['amount'],
-            'method' => $data['method'],
-            'reference_no' => $data['reference_no'] ?? null,
-            'payment_date' => $data['payment_date'],
-        ]);
+        DB::transaction(function () use ($data) {
+            $inv = PurchaseInvoice::whereKey($data['purchase_invoice_id'])->lockForUpdate()->firstOrFail();
 
-        $newPaid = (float) $inv->paid_amount + (float) $data['amount'];
-        $inv->update([
-            'paid_amount' => $newPaid,
-            'status' => $newPaid >= $inv->total_amount ? 'paid' : 'partial',
-        ]);
+            $outstanding = (float) $inv->total_amount - (float) $inv->paid_amount;
+            abort_if((float) $data['amount'] > $outstanding, 422, 'Payment exceeds the outstanding balance of ₹'.number_format(max(0, $outstanding), 2).'.');
+
+            SupplierPayment::create([
+                'supplier_id' => $inv->supplier_id,
+                'purchase_invoice_id' => $inv->id,
+                'amount' => $data['amount'],
+                'method' => $data['method'],
+                'reference_no' => $data['reference_no'] ?? null,
+                'payment_date' => $data['payment_date'],
+            ]);
+
+            $newPaid = (float) $inv->paid_amount + (float) $data['amount'];
+            $inv->update([
+                'paid_amount' => $newPaid,
+                'status' => $newPaid >= $inv->total_amount ? 'paid' : 'partial',
+            ]);
+        });
+
+        AuditService::log('Purchases', 'supplier_payment', "Recorded supplier payment of ₹{$data['amount']} against purchase invoice #{$data['purchase_invoice_id']}");
 
         return back()->with('success', 'Supplier payment recorded.');
     }
@@ -122,6 +132,7 @@ class PurchaseSupplierController extends Controller
         $supplier->delete();
 
         AuditService::log('Suppliers', 'delete', "Deleted supplier {$name}");
+
         return back()->with('success', "Supplier {$name} deleted successfully.");
     }
 
@@ -132,7 +143,7 @@ class PurchaseSupplierController extends Controller
         $purchaseInvoice->delete();
 
         AuditService::log('Purchases', 'delete', "Deleted purchase bill {$billNo}");
+
         return back()->with('success', "Purchase invoice {$billNo} deleted successfully.");
     }
 }
-

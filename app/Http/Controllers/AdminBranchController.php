@@ -41,11 +41,13 @@ class AdminBranchController extends Controller
     public function storeStaff(Request $request)
     {
         $data = $request->validate([
-            'name' => 'required|string',
-            'email' => 'required|email|unique:users,email',
-            'password' => 'required|min:6',
+            'name' => 'required|string|max:120',
+            'email' => 'required|email|max:254|unique:users,email',
+            'password' => 'required|string|min:12|max:128',
             'branch_id' => 'required|exists:branches,id',
-            'role' => 'required|string',
+            // Server-side allow-list matching the staff form: this endpoint
+            // must never mint an admin (or an arbitrary/unknown role).
+            'role' => 'required|in:salesperson,cashier,manager,artisan,accountant',
             'phone' => 'nullable|string',
             'salary' => 'nullable|numeric|min:0',
             'commission_rate' => 'nullable|numeric|min:0',
@@ -193,15 +195,25 @@ class AdminBranchController extends Controller
             abort(403, 'You cannot decide your own approval request. Segregation of duties requires a different approver.');
         }
 
-        $status = $request->validate(['status' => 'required|in:approved,rejected'])['status'];
-        $approval->update([
-            'status' => $status,
-            'approved_by' => Auth::id(),
-            'decision_notes' => $request->input('decision_notes'),
-            'decided_at' => now(),
-        ]);
+        $status = $request->validate([
+            'status' => 'required|in:approved,rejected',
+            'decision_notes' => 'nullable|string|max:2000',
+        ])['status'];
 
-        $this->applyApprovalDecision($approval, $status);
+        // A decision is final: re-deciding a settled request would re-apply
+        // side effects to the underlying rate/return/purchase.
+        abort_unless($approval->status === 'pending', 409, 'This request has already been decided.');
+
+        DB::transaction(function () use ($approval, $status, $request) {
+            $approval->update([
+                'status' => $status,
+                'approved_by' => Auth::id(),
+                'decision_notes' => $request->input('decision_notes'),
+                'decided_at' => now(),
+            ]);
+
+            $this->applyApprovalDecision($approval, $status);
+        });
 
         AuditService::log('Approvals', $status, "Approval #{$approval->id} ({$approval->type}) {$status}", $approval);
 

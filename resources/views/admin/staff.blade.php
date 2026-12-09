@@ -13,7 +13,7 @@
                 <x-field name="name" label="Full name" required />
                 <div class="grid grid-cols-2 gap-2">
                     <x-field name="email" label="Email" type="email" required />
-                    <x-field name="password" label="Password" type="password" :value="'password'" required />
+                    <x-field name="password" label="Password (min. 12 characters)" type="password" required />
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <x-field name="branch_id" label="Branch" type="select">

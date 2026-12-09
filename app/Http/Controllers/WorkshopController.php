@@ -13,6 +13,7 @@ use App\Services\AuditService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class WorkshopController extends Controller
 {
@@ -23,7 +24,11 @@ class WorkshopController extends Controller
         $manufacturingOrders = ManufacturingOrder::with(['branch', 'artisan'])
             ->when($isArtisan, fn ($q) => $q->where('artisan_id', Auth::id()))
             ->latest()->get();
-        $customOrders = CustomOrder::with(['branch', 'customer'])->latest()->get();
+        // Custom orders have no artisan assignment, so artisans (who only
+        // ever need their own manufacturing/repair jobs) see none of them.
+        $customOrders = $isArtisan
+            ? collect()
+            : CustomOrder::with(['branch', 'customer'])->latest()->get();
         $repairJobs = RepairJob::with(['branch', 'customer', 'artisan'])
             ->when($isArtisan, fn ($q) => $q->where('artisan_id', Auth::id()))
             ->latest()->get();
@@ -45,7 +50,7 @@ class WorkshopController extends Controller
     {
         $data = $request->validate([
             'branch_id' => 'required|exists:branches,id',
-            'artisan_id' => 'nullable|exists:users,id',
+            'artisan_id' => ['nullable', Rule::exists('users', 'id')->where('role', 'artisan')],
             'design_name' => 'required|string',
             'metal_type' => 'required|string',
             'purity' => 'required|string',
@@ -73,7 +78,7 @@ class WorkshopController extends Controller
             abort(403, 'Artisans can advance only their own jobs.');
         }
         $data = $request->validate([
-            'stage' => 'required|string',
+            'stage' => 'required|in:metal_issued,casting,stone_setting,polishing,finishing,qc,completed',
             'actual_weight' => 'nullable|numeric|min:0',
         ]);
 
@@ -143,7 +148,9 @@ class WorkshopController extends Controller
         if (! Auth::user()->hasPermission('workshop.write')) {
             abort(403, 'You do not have permission to update custom orders.');
         }
-        $order->update(['status' => $request->validate(['status' => 'required|string'])['status']]);
+        $order->update(['status' => $request->validate([
+            'status' => 'required|in:pending_approval,approved,in_production,ready,delivered,cancelled',
+        ])['status']]);
 
         return back()->with('success', "Custom order {$order->order_no} updated.");
     }
@@ -155,7 +162,7 @@ class WorkshopController extends Controller
             'customer_id' => 'required|exists:customers,id',
             'item_description' => 'required|string',
             'receiving_weight' => 'required|numeric|min:0.01',
-            'artisan_id' => 'nullable|exists:users,id',
+            'artisan_id' => ['nullable', Rule::exists('users', 'id')->where('role', 'artisan')],
             'repair_charges' => 'required|numeric|min:0',
             'expected_delivery' => 'nullable|date',
             'notes' => 'nullable|string',
@@ -176,7 +183,7 @@ class WorkshopController extends Controller
             abort(403, 'Artisans can advance only their own jobs.');
         }
         $data = $request->validate([
-            'status' => 'required|string',
+            'status' => 'required|in:received,in_progress,qc,ready,delivered',
             'paid_amount' => 'nullable|numeric|min:0',
         ]);
 

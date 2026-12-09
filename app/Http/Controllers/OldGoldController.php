@@ -110,14 +110,21 @@ class OldGoldController extends Controller
 
     public function transferRefinery(OldGoldPurchase $oldGoldPurchase, Request $request)
     {
-        $request->validate(['refinery_name' => 'required|string']);
+        $data = $request->validate(['refinery_name' => 'required|string|max:120']);
+
+        // Only an approved purchase may leave the premises for a refinery;
+        // pending or already-transferred records must not move again.
+        abort_unless($oldGoldPurchase->status === 'approved', 422, 'Only approved old-gold purchases can be transferred to a refinery.');
+
         $oldGoldPurchase->update([
             'status' => 'refinery_transferred',
-            'refinery_name' => $request->refinery_name,
+            'refinery_name' => $data['refinery_name'],
             'refinery_transfer_date' => now(),
         ]);
 
-        return back()->with('success', "{$oldGoldPurchase->receipt_no} transferred to {$request->refinery_name}.");
+        AuditService::log('OldGold', 'refinery_transfer', "Transferred {$oldGoldPurchase->receipt_no} to refinery {$data['refinery_name']}", $oldGoldPurchase);
+
+        return back()->with('success', "{$oldGoldPurchase->receipt_no} transferred to {$data['refinery_name']}.");
     }
 
     public function destroy(OldGoldPurchase $oldGoldPurchase)

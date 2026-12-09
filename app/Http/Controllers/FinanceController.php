@@ -11,6 +11,7 @@ use App\Models\Voucher;
 use App\Services\AuditService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class FinanceController extends Controller
@@ -67,17 +68,23 @@ class FinanceController extends Controller
             'narration' => 'required|string',
         ]);
 
-        $voucher = Voucher::create($data + [
-            'voucher_no' => 'VCH-'.strtoupper(Str::random(6)),
-            'created_by' => Auth::id(),
-        ]);
+        $voucher = DB::transaction(function () use ($data) {
+            $voucher = Voucher::create($data + [
+                'voucher_no' => 'VCH-'.strtoupper(Str::random(6)),
+                'created_by' => Auth::id(),
+            ]);
 
-        $acc = FinancialAccount::find($data['account_id']);
-        if ($data['type'] === 'receipt') {
-            $acc->increment('balance', $data['amount']);
-        } elseif ($data['type'] === 'payment') {
-            $acc->decrement('balance', $data['amount']);
-        }
+            $acc = FinancialAccount::findOrFail($data['account_id']);
+            if ($data['type'] === 'receipt') {
+                $acc->increment('balance', $data['amount']);
+            } elseif ($data['type'] === 'payment') {
+                $acc->decrement('balance', $data['amount']);
+            }
+
+            return $voucher;
+        });
+
+        AuditService::log('Finance', 'create_voucher', "Posted voucher {$voucher->voucher_no} ({$data['type']}) for ₹{$data['amount']}", $voucher);
 
         return back()->with('success', "Voucher {$voucher->voucher_no} posted.");
     }
@@ -93,7 +100,9 @@ class FinanceController extends Controller
             'description' => 'required|string',
         ]);
 
-        Expense::create($data + ['created_by' => Auth::id()]);
+        $expense = Expense::create($data + ['created_by' => Auth::id()]);
+
+        AuditService::log('Finance', 'create_expense', "Recorded expense {$data['category']} (₹{$data['amount']})", $expense);
 
         return back()->with('success', 'Expense recorded.');
     }
@@ -101,8 +110,23 @@ class FinanceController extends Controller
     public function destroyVoucher(Voucher $voucher)
     {
         $vchNo = $voucher->voucher_no;
-        $voucher->delete();
-        AuditService::log('Finance', 'delete_voucher', "Deleted voucher {$vchNo}");
+
+        // Deleting a posted voucher must reverse its balance effect,
+        // otherwise account balances silently diverge from the ledger.
+        DB::transaction(function () use ($voucher) {
+            $acc = FinancialAccount::find($voucher->account_id);
+            if ($acc) {
+                if ($voucher->type === 'receipt') {
+                    $acc->decrement('balance', $voucher->amount);
+                } elseif ($voucher->type === 'payment') {
+                    $acc->increment('balance', $voucher->amount);
+                }
+            }
+
+            $voucher->delete();
+        });
+
+        AuditService::log('Finance', 'delete_voucher', "Deleted voucher {$vchNo} and reversed its balance effect");
 
         return back()->with('success', "Voucher {$vchNo} deleted.");
     }

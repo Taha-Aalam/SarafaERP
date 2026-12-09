@@ -16,7 +16,7 @@ class CustomerCrmController extends Controller
         $customers = Customer::withCount('invoices')
             ->withSum('invoices', 'grand_total')
             ->when($request->tier, fn ($q, $t) => $q->where('group_tier', $t))
-            ->when($request->search, fn ($q, $s) => $q->where('name', 'like', "%{$s}%")->orWhere('phone', 'like', "%{$s}%"))
+            ->when($request->search, fn ($q, $s) => $q->where(fn ($w) => $w->where('name', 'like', "%{$s}%")->orWhere('phone', 'like', "%{$s}%")))
             ->latest()
             ->paginate(20);
 
@@ -96,16 +96,18 @@ class CustomerCrmController extends Controller
         ]);
 
         $next = (Customer::max('id') ?? 0) + 1;
-        $data['customer_code'] = 'CUST-' . str_pad($next, 4, '0', STR_PAD_LEFT);
+        $data['customer_code'] = 'CUST-'.str_pad($next, 4, '0', STR_PAD_LEFT);
         $customer = Customer::create($data);
 
         AuditService::log('CRM', 'create', "Registered customer {$customer->name}", $customer);
+
         return back()->with('success', "Customer {$customer->name} ({$customer->customer_code}) added.");
     }
 
     public function show(Customer $customer)
     {
         $customer->load(['invoices.items', 'oldGoldPurchases', 'goldSchemes', 'loyaltyTransactions', 'wishlists.product']);
+
         return view('crm.show', compact('customer'));
     }
 
@@ -205,6 +207,7 @@ class CustomerCrmController extends Controller
         $customer->delete();
 
         AuditService::log('CRM', 'delete_customer', "Deleted customer {$name}");
+
         return back()->with('success', "Customer {$name} deleted successfully.");
     }
 
@@ -214,7 +217,7 @@ class CustomerCrmController extends Controller
         $campaign->delete();
 
         AuditService::log('CRM', 'delete_campaign', "Deleted campaign {$title}");
+
         return back()->with('success', "Campaign {$title} deleted successfully.");
     }
 }
-

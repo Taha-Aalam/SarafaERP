@@ -24,6 +24,7 @@ class AuthController extends Controller
         if (config('app.demo_login_enabled', false)) {
             $demoUsers = User::query()
                 ->where('email', 'like', '%@sarafaerp.in')
+                ->where('is_active', true)
                 ->with('branch')
                 ->orderBy('role')
                 ->orderBy('name')
@@ -37,9 +38,14 @@ class AuthController extends Controller
 
     public function demoLogin(Request $request, User $user)
     {
+        // Passwordless sign-in is a demo-only convenience. It must never be
+        // reachable on a production deployment, even if the flag is
+        // accidentally flipped on there.
         abort_unless(config('app.demo_login_enabled', false), 404);
+        abort_if(app()->environment('production'), 404);
 
         abort_unless(Str::endsWith(Str::lower($user->email), '@sarafaerp.in'), 403);
+        abort_unless($user->is_active, 403);
 
         Auth::login($user);
         $request->session()->regenerate();
@@ -52,8 +58,8 @@ class AuthController extends Controller
     public function login(Request $request)
     {
         $credentials = $request->validate([
-            'email' => 'required|email',
-            'password' => 'required|string',
+            'email' => 'required|email|max:254',
+            'password' => 'required|string|max:128',
         ]);
 
         $throttleKey = Str::transliterate(Str::lower($credentials['email']).'|'.$request->ip());

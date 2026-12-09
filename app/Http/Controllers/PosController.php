@@ -79,18 +79,46 @@ class PosController extends Controller
 
     public function calculatePreview(Request $request, JewelleryPriceCalculator $calculator)
     {
-        $items = $request->input('items', []);
-        $options = $request->only(['discount_amount', 'gst_type', 'rounding_mode', 'old_gold_deduction', 'advance_adjusted', 'scheme_adjusted']);
+        $data = $request->validate([
+            'items' => 'nullable|array|max:50',
+            'items.*' => 'array',
+            'items.*.gross_weight' => 'nullable|numeric|min:0',
+            'items.*.stone_weight' => 'nullable|numeric|min:0',
+            'items.*.net_weight' => 'nullable|numeric|min:0',
+            'items.*.metal_rate' => 'nullable|numeric|min:0',
+            'items.*.making_charge_type' => 'nullable|in:per_gram,percentage,fixed',
+            'items.*.making_charge_rate' => 'nullable|numeric|min:0',
+            'items.*.wastage_weight' => 'nullable|numeric|min:0',
+            'items.*.wastage_pct' => 'nullable|numeric|min:0|max:100',
+            'items.*.stone_charge' => 'nullable|numeric|min:0',
+            'items.*.diamond_charge' => 'nullable|numeric|min:0',
+            'items.*.hallmark_charge' => 'nullable|numeric|min:0',
+            'items.*.other_charge' => 'nullable|numeric|min:0',
+            'items.*.discount' => 'nullable|numeric|min:0',
+            'items.*.gst_rate' => 'nullable|numeric|min:0|max:28',
+            'discount_amount' => 'nullable|numeric|min:0',
+            'gst_type' => 'nullable|in:intra,inter',
+            'rounding_mode' => 'nullable|in:nearest_rupee,nearest_5,nearest_10,none',
+            'old_gold_deduction' => 'nullable|numeric|min:0',
+            'advance_adjusted' => 'nullable|numeric|min:0',
+            'scheme_adjusted' => 'nullable|numeric|min:0',
+        ]);
 
-        return response()->json($calculator->calculateInvoice($items, $options));
+        return response()->json($calculator->calculateInvoice(
+            $data['items'] ?? [],
+            $request->only(['discount_amount', 'gst_type', 'rounding_mode', 'old_gold_deduction', 'advance_adjusted', 'scheme_adjusted'])
+        ));
     }
 
     public function store(Request $request, JewelleryPriceCalculator $calculator)
     {
         $request->validate([
             'branch_id' => 'required|exists:branches,id',
-            'items' => 'required|array|min:1',
-            'payment_method' => 'required|string',
+            'customer_id' => 'nullable|exists:customers,id',
+            'salesperson_id' => 'nullable|exists:users,id',
+            'items' => 'required|array|min:1|max:50',
+            'items.*.inventory_item_id' => 'nullable|integer|distinct|exists:inventory_items,id',
+            'payment_method' => 'required|in:upi,cash,card,bank_transfer,bank',
             'paid_amount' => 'required|numeric|min:0',
         ]);
 
@@ -99,6 +127,21 @@ class PosController extends Controller
             // admin/manager users may override, for this bill only; every
             // override is recorded below (invoice notes + audit log).
             $canOverrideRate = Auth::user()->canOverrideMetalRate();
+
+            // A stocked piece may be sold once, from the branch that holds
+            // it. Lock the rows so parallel checkouts cannot sell the same
+            // piece twice.
+            if ($request->input('invoice_type', 'sale') !== 'estimate') {
+                foreach (collect($request->input('items', []))->pluck('inventory_item_id')->filter() as $invId) {
+                    $stock = InventoryItem::whereKey($invId)->lockForUpdate()->first();
+                    abort_if(
+                        ! $stock || $stock->status !== 'available' || (int) $stock->branch_id !== (int) $request->input('branch_id'),
+                        422,
+                        'One of the selected items is no longer available at this branch.'
+                    );
+                }
+            }
+
             $rateOverrides = [];
             $items = collect($request->input('items', []))->map(function ($item) use ($request, $canOverrideRate, &$rateOverrides) {
                 $latestRate = MetalRate::latestRate(

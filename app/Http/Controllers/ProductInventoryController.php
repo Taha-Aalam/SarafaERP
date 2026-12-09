@@ -132,8 +132,8 @@ class ProductInventoryController extends Controller
         $hallmarkCharge = (float) ($data['hallmark_charge'] ?? 45);
 
         $nextNum = (InventoryItem::max('id') ?? 0) + 1;
-        $itemCode = 'JW-' . str_pad($nextNum, 5, '0', STR_PAD_LEFT);
-        $barcode = '8901000' . str_pad($nextNum, 5, '0', STR_PAD_LEFT);
+        $itemCode = 'JW-'.str_pad($nextNum, 5, '0', STR_PAD_LEFT);
+        $barcode = '8901000'.str_pad($nextNum, 5, '0', STR_PAD_LEFT);
 
         $item = InventoryItem::create([
             'product_id' => $data['product_id'],
@@ -147,7 +147,7 @@ class ProductInventoryController extends Controller
             'diamond_weight' => round($diaWt, 3),
             'net_weight' => round($netWt, 3),
             'purity' => $data['purity'],
-            'huid' => !empty($data['huid']) ? $data['huid'] : null,
+            'huid' => ! empty($data['huid']) ? $data['huid'] : null,
             'hallmark_center' => $data['hallmark_center'] ?? null,
             'hallmark_charge' => $hallmarkCharge,
             'purchase_cost' => $purchaseCost,
@@ -190,8 +190,18 @@ class ProductInventoryController extends Controller
         ]);
 
         $item = InventoryItem::findOrFail($data['inventory_item_id']);
+
+        // Only stock physically on hand may move branches, and a
+        // destination counter must belong to the destination branch.
+        abort_unless($item->status === 'available', 422, 'Only available stock can be transferred.');
+
+        if (! empty($data['to_counter_id'])) {
+            $counter = Counter::findOrFail($data['to_counter_id']);
+            abort_unless((int) $counter->branch_id === (int) $data['to_branch_id'], 422, 'The destination counter does not belong to the destination branch.');
+        }
+
         $transfer = StockTransfer::create([
-            'transfer_no' => 'TRF-' . strtoupper(Str::random(6)),
+            'transfer_no' => 'TRF-'.strtoupper(Str::random(6)),
             'from_branch_id' => $item->branch_id,
             'to_branch_id' => $data['to_branch_id'],
             'from_counter_id' => $item->counter_id,
@@ -228,8 +238,13 @@ class ProductInventoryController extends Controller
         ]);
 
         $item = InventoryItem::findOrFail($data['inventory_item_id']);
+
+        // Adjustments rewrite weight/status of on-hand stock only; sold or
+        // already-written-off pieces are part of closed history.
+        abort_unless($item->status === 'available', 422, 'Only available stock can be adjusted.');
+
         $adj = StockAdjustment::create([
-            'adjustment_no' => 'ADJ-' . strtoupper(Str::random(6)),
+            'adjustment_no' => 'ADJ-'.strtoupper(Str::random(6)),
             'branch_id' => $item->branch_id,
             'inventory_item_id' => $item->id,
             'type' => $data['type'],
@@ -265,7 +280,7 @@ class ProductInventoryController extends Controller
     {
         $ids = $request->input('ids', []);
         $items = InventoryItem::with('product')
-            ->when(!empty($ids), fn ($q) => $q->whereIn('id', $ids))
+            ->when(! empty($ids), fn ($q) => $q->whereIn('id', $ids))
             ->where('status', 'available')
             ->take(24)
             ->get();
@@ -308,7 +323,7 @@ class ProductInventoryController extends Controller
             'selling_price' => 'required|numeric|min:0',
         ]);
 
-        $data['stone_code'] = 'STN-' . strtoupper(Str::random(6));
+        $data['stone_code'] = 'STN-'.strtoupper(Str::random(6));
         DiamondStone::create($data);
 
         return back()->with('success', "Stone {$data['stone_code']} added to inventory.");
@@ -328,7 +343,7 @@ class ProductInventoryController extends Controller
 
         $record = HallmarkRecord::create($data + ['receipt_date' => $data['status'] !== 'dispatched' ? now() : null]);
 
-        if (!empty($data['huid'])) {
+        if (! empty($data['huid'])) {
             InventoryItem::where('id', $data['inventory_item_id'])->update([
                 'huid' => $data['huid'],
                 'hallmark_center' => $data['center_name'],
@@ -358,4 +373,3 @@ class ProductInventoryController extends Controller
         return back()->with('success', "Hallmark record {$info} deleted.");
     }
 }
-

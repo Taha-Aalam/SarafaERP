@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Route;
 // Auth
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
-Route::post('/demo-login/{user}', [AuthController::class, 'demoLogin'])->name('demo.login');
+Route::post('/demo-login/{user}', [AuthController::class, 'demoLogin'])->name('demo.login')->middleware('throttle:10,1');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 Route::middleware(['auth', EnsureUserIsActive::class])->group(function () {

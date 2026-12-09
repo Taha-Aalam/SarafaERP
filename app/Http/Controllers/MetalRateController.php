@@ -44,9 +44,9 @@ class MetalRateController extends Controller
     {
         $data = $request->validate([
             'branch_id' => 'nullable|exists:branches,id',
-            'metal_type' => 'required|string',
-            'purity' => 'required|string',
-            'rate_per_gram' => 'required|numeric|min:1',
+            'metal_type' => 'required|string|max:30',
+            'purity' => 'required|string|max:10',
+            'rate_per_gram' => 'required|numeric|min:1|max:100000',
             'effective_at' => 'nullable|date',
             'auto_calculate_purities' => 'nullable|boolean',
             'notes' => 'nullable|string',
@@ -112,6 +112,8 @@ class MetalRateController extends Controller
             abort(403, 'You cannot approve a metal rate you created. Segregation of duties requires a different approver.');
         }
 
+        abort_unless($metalRate->status === 'pending', 409, 'Only a pending rate can be approved.');
+
         $metalRate->update(['status' => 'approved', 'approved_by' => Auth::id()]);
         AuditService::log('MetalRates', 'approve', "Approved rate #{$metalRate->id}", $metalRate);
 
@@ -129,9 +131,14 @@ class MetalRateController extends Controller
 
     public function syncLiveRates(Request $request)
     {
+        $data = $request->validate([
+            'city' => 'nullable|string|max:50',
+            'branch_id' => 'nullable|exists:branches,id',
+        ]);
+
         try {
-            $city = $request->input('city', '');
-            $branchId = $request->input('branch_id') ?: null;
+            $city = $data['city'] ?? '';
+            $branchId = $data['branch_id'] ?? null;
 
             $result = LiveMetalRateService::sync($city, $branchId, Auth::id());
 
