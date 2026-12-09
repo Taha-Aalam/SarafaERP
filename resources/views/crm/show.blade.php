@@ -1,38 +1,38 @@
 @extends('layouts.app')
 
-@section('header', 'Customer — ' . $customer->name)
+@section('header', 'Customer: ' . $customer->name)
 
 @section('content')
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
     <div class="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
         <div>
-            <div class="text-xs text-slate-400">{{ $customer->customer_code }}</div>
-            <h2 class="text-lg font-medium text-slate-900">{{ $customer->name }}</h2>
+            <div class="text-xs font-mono text-slate-500">{{ $customer->customer_code }}</div>
+            <h2 class="text-base font-medium text-slate-900">{{ $customer->name }}</h2>
             <div class="text-xs text-slate-600 mt-1">{{ $customer->phone }} · {{ $customer->email }}</div>
             <div class="text-xs text-slate-500 mt-1">{{ $customer->address }}</div>
             <div class="mt-2 font-mono text-xs text-slate-500">{{ $customer->group_tier }} member</div>
         </div>
 
         <div class="border-t border-slate-100 pt-3 text-xs space-y-1">
-            <div><span class="text-slate-500">PAN:</span> {{ $customer->pan_number ?? '-' }}</div>
+            <div><span class="text-slate-500">PAN:</span> <span class="font-mono">{{ $customer->pan_number ?? '-' }}</span></div>
             <div><span class="text-slate-500">DOB:</span> {{ $customer->dob?->format('d M Y') ?? '-' }}</div>
             <div><span class="text-slate-500">Anniversary:</span> {{ $customer->anniversary?->format('d M Y') ?? '-' }}</div>
-            <div><span class="text-slate-500">Loyalty points:</span> <strong class="text-emerald-700">{{ $customer->loyalty_points }}</strong></div>
+            <div><span class="text-slate-500">Loyalty points:</span> <strong class="text-slate-900">{{ $customer->loyalty_points }}</strong></div>
             <div><span class="text-slate-500">Outstanding:</span> <strong class="text-rose-600">₹{{ number_format($customer->outstanding_balance, 2) }}</strong></div>
         </div>
 
-        <form action="{{ route('crm.loyalty', $customer) }}" method="POST" class="border-t border-slate-100 pt-3 space-y-2 text-xs">
+        <form action="{{ route('crm.loyalty', $customer) }}" method="POST" class="border-t border-slate-100 pt-3 space-y-3">
             @csrf
-            <div class="font-medium text-slate-700">Adjust / redeem loyalty points</div>
+            <div class="text-xs font-medium text-slate-700">Adjust / redeem loyalty points</div>
             <div class="grid grid-cols-2 gap-2">
-                <select name="type" class="border border-slate-300 rounded-lg px-2 py-2">
+                <x-field name="type" label="Type" type="select">
                     <option value="earn">Add points</option>
                     <option value="redeem">Redeem points</option>
-                </select>
-                <input type="number" name="points" min="1" required placeholder="Points" class="border border-slate-300 rounded-lg px-2 py-2">
+                </x-field>
+                <x-field name="points" label="Points" type="number" min="1" required placeholder="Points" />
             </div>
-            <input type="text" name="description" required placeholder="Reason / reference" class="w-full border border-slate-300 rounded-lg px-3 py-2">
-            <button class="w-full bg-slate-900 text-white py-2 rounded-lg font-medium">Update points</button>
+            <x-field name="description" label="Reason / reference" required placeholder="Reason / reference" />
+            <button class="w-full bg-amber-700 hover:bg-amber-800 min-h-11 text-white py-2 rounded-lg text-sm font-medium">Update points</button>
         </form>
     </div>
 
@@ -41,12 +41,12 @@
             <h3 class="text-sm font-medium text-slate-800 mb-3">Purchase history</h3>
             <table class="w-full text-xs">
                 <thead class="bg-slate-50 text-slate-500">
-                    <tr><th class="px-2 py-2 text-left">Invoice</th><th class="px-2 py-2 text-left">Date</th><th class="px-2 py-2 text-right">Amount</th><th class="px-2 py-2 text-center">Status</th></tr>
+                    <tr><th scope="col" class="px-2 py-2 text-left">Invoice</th><th scope="col" class="px-2 py-2 text-left">Date</th><th scope="col" class="px-2 py-2 text-right">Amount</th><th scope="col" class="px-2 py-2 text-center">Status</th></tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                     @foreach($customer->invoices as $inv)
                         <tr>
-                            <td class="px-2 py-2 font-medium"><a href="{{ route('pos.invoice', $inv) }}" class="text-amber-700 hover:underline">{{ $inv->invoice_no }}</a></td>
+                            <td class="px-2 py-2 font-medium"><a href="{{ route('pos.invoice', $inv) }}" class="font-mono text-amber-700 hover:underline">{{ $inv->invoice_no }}</a></td>
                             <td class="px-2 py-2">{{ $inv->billed_at->format('d M Y') }}</td>
                             <td class="px-2 py-2 text-right font-medium">₹{{ number_format($inv->grand_total, 2) }}</td>
                             <td class="px-2 py-2 text-center">{{ ucfirst($inv->status) }}</td>

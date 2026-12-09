@@ -9,42 +9,42 @@
         <form action="{{ route('products.store') }}" method="POST" class="space-y-3 text-sm">
             @csrf
             <div class="grid grid-cols-2 gap-2">
-                <input type="text" name="sku" required placeholder="SKU e.g. SKU-RNG-009" class="border border-slate-300 rounded-lg px-3 py-2 text-xs">
-                <select name="category_id" class="border border-slate-300 rounded-lg px-3 py-2 text-xs">
+                <x-field name="sku" label="SKU" hint="Example: SKU-RNG-009" class="font-mono" required />
+                <x-field name="category_id" label="Category" type="select">
                     @foreach($categories as $c)
                         <option value="{{ $c->id }}">{{ $c->name }}</option>
                     @endforeach
-                </select>
+                </x-field>
             </div>
-            <input type="text" name="name" required placeholder="Product name" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs">
+            <x-field name="name" label="Product name" required />
             <div class="grid grid-cols-3 gap-2">
-                <select name="product_type" class="border border-slate-300 rounded-lg px-2 py-2 text-xs">
+                <x-field name="product_type" label="Product type" type="select">
                     <option>Ring</option><option>Necklace</option><option>Chain</option><option>Bracelet</option><option>Earrings</option><option>Bangles</option><option>Pendant</option><option>Coins</option>
-                </select>
-                <select name="metal_type" class="border border-slate-300 rounded-lg px-2 py-2 text-xs">
+                </x-field>
+                <x-field name="metal_type" label="Metal type" type="select">
                     <option>Gold</option><option>Silver</option><option>Platinum</option>
-                </select>
-                <select name="purity" class="border border-slate-300 rounded-lg px-2 py-2 text-xs">
+                </x-field>
+                <x-field name="purity" label="Purity" type="select">
                     <option>22K</option><option>24K</option><option>20K</option><option>18K</option><option>14K</option><option>999</option><option>950</option>
-                </select>
+                </x-field>
             </div>
             <div class="grid grid-cols-3 gap-2">
-                <select name="making_charge_type" class="border border-slate-300 rounded-lg px-2 py-2 text-xs">
-                    <option value="per_gram">₹/Gram</option>
-                    <option value="percentage">% Gold</option>
+                <x-field name="making_charge_type" label="Making charge type" type="select">
+                    <option value="per_gram">₹/gram</option>
+                    <option value="percentage">% gold</option>
                     <option value="fixed">Fixed ₹</option>
-                </select>
-                <input type="number" step="0.01" name="making_charge_value" required placeholder="Making val" class="border border-slate-300 rounded-lg px-3 py-2 text-xs">
-                <input type="number" step="0.1" name="wastage_pct" value="2.0" placeholder="Wastage %" class="border border-slate-300 rounded-lg px-3 py-2 text-xs">
+                </x-field>
+                <x-field name="making_charge_value" label="Making charge value" type="number" step="0.01" required />
+                <x-field name="wastage_pct" label="Wastage (%)" type="number" step="0.1" value="2.0" />
             </div>
-            <select name="supplier_id" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs">
-                <option value="">Select supplier (optional)</option>
+            <x-field name="supplier_id" label="Supplier" type="select">
+                <option value="">No supplier</option>
                 @foreach($suppliers as $s)
                     <option value="{{ $s->id }}">{{ $s->name }}</option>
                 @endforeach
-            </select>
-            <textarea name="description" rows="2" placeholder="Description..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs"></textarea>
-            <button class="w-full bg-amber-700 hover:bg-amber-800 text-white py-2 rounded-lg text-xs font-medium">Save product</button>
+            </x-field>
+            <x-field name="description" label="Description" type="textarea" rows="2"></x-field>
+            <button class="w-full bg-amber-700 hover:bg-amber-800 min-h-11 text-white py-2 rounded-lg font-medium">Save product</button>
         </form>
     </div>
 
@@ -52,20 +52,20 @@
         <div class="flex items-center justify-between mb-4">
             <h2 class="text-base font-medium text-slate-800">Product catalog</h2>
             <form method="GET" class="flex gap-2">
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="Search SKU or name..." class="border border-slate-300 rounded-lg px-3 py-2 text-xs">
-                <button class="bg-slate-800 text-white px-3 py-2 rounded-lg text-xs">Filter</button>
+                <x-field name="search" label="Search products" hint="SKU or product name" :value="request('search')" />
+                <button class="bg-slate-800 text-white px-3 py-2 rounded-lg">Filter</button>
             </form>
         </div>
         <div class="overflow-x-auto">
             <table class="w-full text-sm">
                 <thead class="text-xs text-slate-500 bg-slate-50">
                     <tr>
-                        <th class="px-3 py-2 text-left">SKU</th>
-                        <th class="px-3 py-2 text-left">Product</th>
-                        <th class="px-3 py-2 text-left">Metal / purity</th>
-                        <th class="px-3 py-2 text-left">Making charge</th>
-                        <th class="px-3 py-2 text-center">In stock</th>
-                        <th class="px-3 py-2 text-right">Action</th>
+                        <th scope="col" class="px-3 py-2 text-left">SKU</th>
+                        <th scope="col" class="px-3 py-2 text-left">Product</th>
+                        <th scope="col" class="px-3 py-2 text-left">Metal / purity</th>
+                        <th scope="col" class="px-3 py-2 text-left">Making charge</th>
+                        <th scope="col" class="px-3 py-2 text-center">In stock</th>
+                        <th scope="col" class="px-3 py-2 text-right">Action</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -74,16 +74,16 @@
                             <td class="px-3 py-2 font-mono text-xs">{{ $p->sku }}</td>
                             <td class="px-3 py-2">
                                 <div class="font-medium text-slate-800">{{ $p->name }}</div>
-                                <div class="text-xs text-slate-400">{{ $p->category->name ?? '' }} · {{ $p->product_type }}</div>
+                                <div class="text-xs text-slate-500">{{ $p->category->name ?? '' }} · {{ $p->product_type }}</div>
                             </td>
-                            <td class="px-3 py-2 text-xs">{{ $p->metal_type }} <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-medium">{{ $p->purity }}</span></td>
+                            <td class="px-3 py-2 text-xs">{{ $p->metal_type }} <span class="px-2 py-1 rounded-md bg-slate-100 text-slate-700 font-medium">{{ $p->purity }}</span></td>
                             <td class="px-3 py-2 text-xs">{{ $p->making_charge_value }} ({{ $p->making_charge_type }}) · W: {{ $p->wastage_pct }}%</td>
                             <td class="px-3 py-2 text-center font-medium {{ $p->available_count > 0 ? 'text-emerald-700' : 'text-rose-600' }}">{{ $p->available_count }}</td>
                             <td class="px-3 py-2 text-right whitespace-nowrap">
                                 <form action="{{ route('products.destroy', $p) }}" method="POST" class="inline" onsubmit="return confirm('Are you sure you want to delete product {{ $p->sku }} ({{ $p->name }})?');">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="text-xs bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-600 hover:text-white px-2 py-0.5 rounded transition-colors">Delete</button>
+                                    <button type="submit" class="text-xs bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-700 hover:text-white px-2 py-1 rounded-md transition-colors">Delete</button>
                                 </form>
                             </td>
                         </tr>
@@ -95,4 +95,3 @@
     </div>
 </div>
 @endsection
-

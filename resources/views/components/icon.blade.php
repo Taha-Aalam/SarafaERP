@@ -39,6 +39,7 @@
         'clock' => '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
         'search' => '<circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/>',
         'plus' => '<path d="M12 5v14M5 12h14"/>',
+        'menu' => '<path d="M4 7h16M4 12h16M4 17h16"/>',
         'arrow-right' => '<path d="M5 12h14m-5-5 5 5-5 5"/>',
     ];
     $px = (int) ($size ?? 16);

@@ -9,60 +9,36 @@
         <form action="{{ route('old_gold.store') }}" method="POST" class="space-y-3 text-xs">
             @csrf
             <div class="grid grid-cols-2 gap-2">
-                <select name="branch_id" class="border border-slate-300 rounded-lg px-3 py-2">
+                <x-field name="branch_id" label="Branch" type="select">
                     @foreach($branches as $b)
                         <option value="{{ $b->id }}">{{ $b->name }}</option>
                     @endforeach
-                </select>
-                <select name="customer_id" class="border border-slate-300 rounded-lg px-3 py-2">
+                </x-field>
+                <x-field name="customer_id" label="Customer" type="select">
                     <option value="">Walk-in customer</option>
                     @foreach($customers as $c)
                         <option value="{{ $c->id }}">{{ $c->name }}</option>
                     @endforeach
-                </select>
+                </x-field>
             </div>
-            <input type="text" name="item_description" required placeholder="Item description (e.g. old 22K bangles)" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+            <x-field name="item_description" label="Item description" type="text" required placeholder="Old 22K bangles" />
             <div class="grid grid-cols-2 gap-2">
-                <div>
-                    <label class="text-slate-500">Gross wt (g)</label>
-                    <input type="number" step="0.001" name="gross_weight" x-model.number="gross" required class="w-full border border-slate-300 rounded-lg px-3 py-2">
-                </div>
-                <div>
-                    <label class="text-slate-500">Stone wt (g)</label>
-                    <input type="number" step="0.001" name="stone_weight" x-model.number="stone" class="w-full border border-slate-300 rounded-lg px-3 py-2">
-                </div>
+                <x-field name="gross_weight" label="Gross wt (g)" type="number" step="0.001" required x-model.number="gross" />
+                <x-field name="stone_weight" label="Stone wt (g)" type="number" step="0.001" x-model.number="stone" />
             </div>
             <div class="grid grid-cols-3 gap-2">
-                <div>
-                    <label class="text-slate-500">Tested purity</label>
-                    <input type="text" name="tested_purity" value="22K" required class="w-full border border-slate-300 rounded-lg px-2 py-2">
-                </div>
-                <div>
-                    <label class="text-slate-500">Purity %</label>
-                    <input type="number" step="0.01" name="purity_pct" x-model.number="purityPct" required class="w-full border border-slate-300 rounded-lg px-2 py-2">
-                </div>
-                <div>
-                    <label class="text-slate-500">24K rate</label>
-                    <input type="number" step="0.01" name="applied_rate" x-model.number="rate" required class="w-full border border-slate-300 rounded-lg px-2 py-2">
-                </div>
+                <x-field name="tested_purity" label="Tested purity" type="text" :value="'22K'" required />
+                <x-field name="purity_pct" label="Purity %" type="number" step="0.01" required x-model.number="purityPct" />
+                <x-field name="applied_rate" label="24K rate" type="number" step="0.01" required x-model.number="rate" />
             </div>
             <div class="grid grid-cols-3 gap-2">
-                <div>
-                    <label class="text-slate-500">Deduction %</label>
-                    <input type="number" step="0.1" name="deduction_pct" x-model.number="ded" class="w-full border border-slate-300 rounded-lg px-2 py-2">
-                </div>
-                <div>
-                    <label class="text-slate-500">Melting loss %</label>
-                    <input type="number" step="0.1" name="melting_loss_pct" x-model.number="melt" class="w-full border border-slate-300 rounded-lg px-2 py-2">
-                </div>
-                <div>
-                    <label class="text-slate-500">Settlement</label>
-                    <select name="settlement_type" class="w-full border border-slate-300 rounded-lg px-2 py-2">
-                        <option value="exchange">Exchange</option>
-                        <option value="cash">Cash</option>
-                        <option value="bank">Bank</option>
-                    </select>
-                </div>
+                <x-field name="deduction_pct" label="Deduction %" type="number" step="0.1" x-model.number="ded" />
+                <x-field name="melting_loss_pct" label="Melting loss %" type="number" step="0.1" x-model.number="melt" />
+                <x-field name="settlement_type" label="Settlement" type="select">
+                    <option value="exchange">Exchange</option>
+                    <option value="cash">Cash</option>
+                    <option value="bank">Bank</option>
+                </x-field>
             </div>
 
             <div class="bg-amber-50 border border-amber-200 rounded-lg p-3 space-y-1">
@@ -78,7 +54,7 @@
                 <input type="checkbox" name="customer_declaration" value="1" checked required>
                 Customer ownership consent & KYC declaration obtained
             </label>
-            <button class="w-full bg-amber-700 hover:bg-amber-800 text-white font-medium py-2 rounded-lg">Generate old gold receipt</button>
+            <button type="submit" class="w-full bg-amber-700 hover:bg-amber-800 min-h-11 text-white font-medium py-2 rounded-lg">Generate old gold receipt</button>
         </form>
     </div>
 
@@ -88,12 +64,12 @@
             <table class="w-full text-xs">
                 <thead class="bg-slate-50 text-slate-500">
                     <tr>
-                        <th class="px-3 py-2 text-left">Receipt #</th>
-                        <th class="px-3 py-2 text-left">Customer & item</th>
-                        <th class="px-3 py-2 text-right">Net / fine wt</th>
-                        <th class="px-3 py-2 text-right">Valuation</th>
-                        <th class="px-3 py-2 text-center">Status</th>
-                        <th class="px-3 py-2 text-right">Refinery</th>
+                        <th scope="col" class="px-3 py-2 text-left">Receipt #</th>
+                        <th scope="col" class="px-3 py-2 text-left">Customer & item</th>
+                        <th scope="col" class="px-3 py-2 text-right">Net / fine wt</th>
+                        <th scope="col" class="px-3 py-2 text-right">Valuation</th>
+                        <th scope="col" class="px-3 py-2 text-center">Status</th>
+                        <th scope="col" class="px-3 py-2 text-right">Refinery</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -106,13 +82,15 @@
                             </td>
                             <td class="px-3 py-2 text-right">{{ number_format($p->net_weight, 3) }}g / <span class="text-amber-700 font-medium">{{ number_format($p->fine_gold_weight, 3) }}g</span></td>
                             <td class="px-3 py-2 text-right font-medium">₹{{ number_format($p->valuation_amount, 2) }}</td>
-                            <td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded-md bg-slate-100">{{ ucfirst(str_replace('_', ' ', $p->status)) }}</span></td>
+                            <td class="px-3 py-2 text-center"><span class="px-2 py-1 rounded-md bg-slate-100">{{ ucfirst(str_replace('_', ' ', $p->status)) }}</span></td>
                             <td class="px-3 py-2 text-right whitespace-nowrap">
                                 @if($p->status !== 'refinery_transferred')
                                     <form action="{{ route('old_gold.refinery', $p) }}" method="POST" class="inline-flex gap-1">
                                         @csrf
-                                        <input type="text" name="refinery_name" value="MMTC-PAMP" class="border rounded px-2 py-0.5 w-24 text-xs">
-                                        <button class="bg-slate-800 text-white px-2 py-0.5 rounded text-xs">Send</button>
+                                        <div class="w-24">
+                                            <x-field name="refinery_name" label="Refinery name" :value="'MMTC-PAMP'" />
+                                        </div>
+                                        <button class="bg-slate-800 text-white px-2 py-1 rounded-lg text-xs">Send</button>
                                     </form>
                                 @else
                                     <span class="text-emerald-700 font-medium">{{ $p->refinery_name }}</span>
@@ -120,7 +98,7 @@
                                 <form action="{{ route('old_gold.destroy', $p) }}" method="POST" class="inline" onsubmit="return confirm('Delete old gold purchase {{ $p->receipt_no }}?');">
                                     @csrf
                                     @method('DELETE')
-                                    <button class="text-xs text-rose-600 hover:underline ml-1.5">Delete</button>
+                                    <button class="text-xs text-rose-600 hover:underline ml-2">Delete</button>
                                 </form>
                             </td>
                         </tr>
@@ -132,4 +110,3 @@
     </div>
 </div>
 @endsection
-

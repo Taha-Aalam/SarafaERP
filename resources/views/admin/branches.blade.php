@@ -8,18 +8,20 @@
         <h2 class="text-base font-medium text-slate-800 mb-3">Register new showroom</h2>
         <form action="{{ route('admin.branches.store') }}" method="POST" class="space-y-3 text-xs">
             @csrf
-            <input type="text" name="name" required placeholder="Showroom name" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+            <x-field name="name" label="Showroom name" required />
             <div class="grid grid-cols-2 gap-2">
-                <input type="text" name="code" required placeholder="Code (e.g. DEL-CP)" class="border border-slate-300 rounded-lg px-3 py-2">
-                <input type="text" name="phone" placeholder="Phone" class="border border-slate-300 rounded-lg px-3 py-2">
+                <x-field name="code" label="Code" hint="e.g. DEL-CP" required />
+                <x-field name="phone" label="Phone" type="tel" />
             </div>
             <div class="grid grid-cols-2 gap-2">
-                <input type="text" name="city" placeholder="City" class="border border-slate-300 rounded-lg px-3 py-2">
-                <input type="text" name="state" value="Maharashtra" placeholder="State" class="border border-slate-300 rounded-lg px-3 py-2">
+                <x-field name="city" label="City" />
+                <x-field name="state" label="State" :value="'Maharashtra'" />
             </div>
-            <input type="text" name="gstin" placeholder="Branch GSTIN" class="w-full border border-slate-300 rounded-lg px-3 py-2">
-            <textarea name="address" rows="2" placeholder="Address..." class="w-full border border-slate-300 rounded-lg px-3 py-2"></textarea>
-            <button class="w-full bg-amber-700 text-white font-medium py-2 rounded-lg">Add branch</button>
+            <x-field name="gstin" label="Branch GSTIN" class="font-mono" />
+            <x-field name="address" label="Address" type="textarea" rows="2" />
+            <button type="submit" class="w-full inline-flex items-center justify-center gap-2 bg-amber-700 hover:bg-amber-800 min-h-11 text-white font-medium py-2 rounded-lg">
+                <x-icon name="plus" /> Add branch
+            </button>
         </form>
     </div>
 
@@ -30,24 +32,24 @@
                     <div class="flex justify-between items-start">
                         <div>
                             <div class="font-medium text-slate-900">{{ $b->name }}</div>
-                            <div class="text-xs text-slate-500">{{ $b->code }} · {{ $b->city }}, {{ $b->state }}</div>
+                            <div class="text-xs text-slate-500"><span class="font-mono">{{ $b->code }}</span> · {{ $b->city }}, {{ $b->state }}</div>
                         </div>
                         <div class="flex items-center gap-2">
                             @if($b->is_head_office)
-                                <span class="px-2 py-0.5 text-xs rounded-md bg-amber-100 text-amber-800 font-medium">Head office</span>
+                                <span class="px-2 py-1 text-xs rounded-md bg-amber-100 text-amber-800 font-medium">Head office</span>
                             @else
                                 <form action="{{ route('admin.branches.destroy', $b) }}" method="POST" class="inline" onsubmit="return confirm('Delete branch {{ $b->name }}?');">
                                     @csrf
                                     @method('DELETE')
-                                    <button class="text-xs text-rose-600 hover:underline">Delete</button>
+                                    <button type="submit" class="text-xs text-rose-600 hover:underline">Delete</button>
                                 </form>
                             @endif
                         </div>
                     </div>
                     <div class="grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-slate-100 text-xs">
-                        <div><div class="text-slate-400">Sales</div><div class="font-medium">₹{{ number_format($b->total_sales ?? 0, 0) }}</div></div>
-                        <div><div class="text-slate-400">Stock wt</div><div class="font-medium">{{ number_format($b->total_net_weight ?? 0, 2) }}g</div></div>
-                        <div><div class="text-slate-400">Staff</div><div class="font-medium">{{ $b->users_count }}</div></div>
+                        <div><div class="text-slate-500">Sales</div><div class="font-medium">₹{{ number_format($b->total_sales ?? 0, 0) }}</div></div>
+                        <div><div class="text-slate-500">Stock wt</div><div class="font-medium">{{ number_format($b->total_net_weight ?? 0, 2) }}g</div></div>
+                        <div><div class="text-slate-500">Staff</div><div class="font-medium">{{ $b->users_count }}</div></div>
                     </div>
                 </div>
             @endforeach
@@ -55,4 +57,3 @@
     </div>
 </div>
 @endsection
-

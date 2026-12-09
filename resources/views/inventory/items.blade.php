@@ -10,41 +10,41 @@
             <h2 class="text-base font-medium text-slate-800 mb-3">Register unique jewellery piece</h2>
             <form action="{{ route('inventory.store') }}" method="POST" class="space-y-3 text-xs">
                 @csrf
-                <select name="product_id" required class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                <x-field name="product_id" label="Product" type="select" required>
                     @foreach($products as $p)
                         <option value="{{ $p->id }}">{{ $p->name }} ({{ $p->purity }} {{ $p->metal_type }})</option>
                     @endforeach
-                </select>
+                </x-field>
                 <div class="grid grid-cols-2 gap-2">
-                    <select name="branch_id" required class="border border-slate-300 rounded-lg px-3 py-2">
+                    <x-field name="branch_id" id="register_branch_id" label="Branch" type="select" required>
                         @foreach($branches as $b)
                             <option value="{{ $b->id }}">{{ $b->name }}</option>
                         @endforeach
-                    </select>
-                    <select name="counter_id" class="border border-slate-300 rounded-lg px-3 py-2">
+                    </x-field>
+                    <x-field name="counter_id" label="Counter" type="select">
                         <option value="">Counter (optional)</option>
                         @foreach($counters as $c)
                             <option value="{{ $c->id }}">{{ $c->name }}</option>
                         @endforeach
-                    </select>
+                    </x-field>
                 </div>
                 <div class="grid grid-cols-3 gap-2">
-                    <input type="number" step="0.001" name="gross_weight" required placeholder="Gross wt (g)" class="border border-slate-300 rounded-lg px-3 py-2">
-                    <input type="number" step="0.001" name="stone_weight" value="0" placeholder="Stone wt (g)" class="border border-slate-300 rounded-lg px-3 py-2">
-                    <input type="number" step="0.001" name="diamond_weight" value="0" placeholder="Dia (ct)" class="border border-slate-300 rounded-lg px-3 py-2">
+                    <x-field name="gross_weight" label="Gross weight (g)" type="number" step="0.001" required />
+                    <x-field name="stone_weight" label="Stone weight (g)" type="number" step="0.001" value="0" />
+                    <x-field name="diamond_weight" label="Diamond weight (ct)" type="number" step="0.001" value="0" />
                 </div>
                 <div class="grid grid-cols-2 gap-2">
-                    <select name="purity" class="border border-slate-300 rounded-lg px-3 py-2">
+                    <x-field name="purity" label="Purity" type="select">
                         <option>22K</option><option>24K</option><option>20K</option><option>18K</option><option>14K</option><option>999</option><option>950</option>
-                    </select>
-                    <input type="text" name="huid" placeholder="HUID (6-char)" class="border border-slate-300 rounded-lg px-3 py-2">
+                    </x-field>
+                    <x-field name="huid" label="HUID" hint="6 characters" class="font-mono" />
                 </div>
                 <div class="grid grid-cols-3 gap-2">
-                    <input type="number" step="1" name="purchase_cost" value="0" placeholder="Cost ₹" class="border border-slate-300 rounded-lg px-2 py-2">
-                    <input type="number" step="1" name="stone_charge" value="0" placeholder="Stone ₹" class="border border-slate-300 rounded-lg px-2 py-2">
-                    <input type="number" step="1" name="diamond_charge" value="0" placeholder="Diamond ₹" class="border border-slate-300 rounded-lg px-2 py-2">
+                    <x-field name="purchase_cost" label="Purchase cost (₹)" type="number" step="1" value="0" />
+                    <x-field name="stone_charge" label="Stone charge (₹)" type="number" step="1" value="0" />
+                    <x-field name="diamond_charge" label="Diamond charge (₹)" type="number" step="1" value="0" />
                 </div>
-                <button class="w-full bg-amber-700 hover:bg-amber-800 text-white font-medium py-2 rounded-lg">Register piece & generate barcode</button>
+                <button class="w-full bg-amber-700 hover:bg-amber-800 min-h-11 text-white font-medium py-2 rounded-lg">Register piece & generate barcode</button>
             </form>
         </div>
 
@@ -53,23 +53,23 @@
             <h2 class="text-base font-medium text-slate-800 mb-3">Inter-branch / counter transfer</h2>
             <form action="{{ route('inventory.transfer') }}" method="POST" class="space-y-3 text-xs">
                 @csrf
-                <select name="inventory_item_id" required class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                <x-field name="inventory_item_id" id="transfer_inventory_item_id" label="Item" type="select" required>
                     @foreach($items->where('status', 'available') as $it)
-                        <option value="{{ $it->id }}">{{ $it->item_code }} — {{ $it->product->name ?? '' }} ({{ $it->branch->code ?? '' }})</option>
+                        <option value="{{ $it->id }}">{{ $it->item_code }} - {{ $it->product->name ?? '' }} ({{ $it->branch->code ?? '' }})</option>
                     @endforeach
-                </select>
-                <select name="to_branch_id" required class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                </x-field>
+                <x-field name="to_branch_id" label="To branch" type="select" required>
                     @foreach($branches as $b)
-                        <option value="{{ $b->id }}">To Branch: {{ $b->name }}</option>
+                        <option value="{{ $b->id }}">{{ $b->name }}</option>
                     @endforeach
-                </select>
-                <select name="to_counter_id" class="w-full border border-slate-300 rounded-lg px-3 py-2">
-                    <option value="">To counter (optional)</option>
+                </x-field>
+                <x-field name="to_counter_id" label="To counter" type="select">
+                    <option value="">Counter (optional)</option>
                     @foreach($counters as $c)
                         <option value="{{ $c->id }}">{{ $c->name }}</option>
                     @endforeach
-                </select>
-                <input type="text" name="notes" placeholder="Transfer notes..." class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                </x-field>
+                <x-field name="notes" label="Transfer notes" />
                 <button class="w-full bg-slate-900 text-white font-medium py-2 rounded-lg">Transfer item</button>
             </form>
 
@@ -89,20 +89,20 @@
             <h2 class="text-base font-medium text-slate-800 mb-3">Stock adjustment & audit</h2>
             <form action="{{ route('inventory.adjust') }}" method="POST" class="space-y-3 text-xs">
                 @csrf
-                <select name="inventory_item_id" required class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                <x-field name="inventory_item_id" id="adjust_inventory_item_id" label="Item" type="select" required>
                     @foreach($items as $it)
-                        <option value="{{ $it->id }}">{{ $it->item_code }} — {{ $it->net_weight }}g ({{ $it->status }})</option>
+                        <option value="{{ $it->id }}">{{ $it->item_code }} - {{ $it->net_weight }}g ({{ $it->status }})</option>
                     @endforeach
-                </select>
-                <select name="type" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                </x-field>
+                <x-field name="type" label="Adjustment type" type="select">
                     <option value="verification">Physical stock verification</option>
                     <option value="weight_correction">Weight correction</option>
                     <option value="damaged">Mark damaged</option>
                     <option value="lost">Mark lost</option>
                     <option value="found">Mark found</option>
-                </select>
-                <input type="number" step="0.001" name="new_weight" placeholder="Corrected net weight (g, optional)" class="w-full border border-slate-300 rounded-lg px-3 py-2">
-                <input type="text" name="reason" required placeholder="Audit / adjustment reason..." class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                </x-field>
+                <x-field name="new_weight" label="Corrected net weight (g, optional)" type="number" step="0.001" />
+                <x-field name="reason" label="Audit or adjustment reason" required />
                 <button class="w-full bg-slate-800 text-white font-medium py-2 rounded-lg">Record adjustment</button>
             </form>
         </div>
@@ -113,19 +113,19 @@
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
             <h2 class="text-base font-medium text-slate-800">Individual jewellery pieces (item-level vault)</h2>
             <form method="GET" class="flex flex-wrap gap-2 text-xs">
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="Item code, barcode, HUID..." class="border border-slate-300 rounded-lg px-3 py-2">
-                <select name="branch_id" class="border border-slate-300 rounded-lg px-3 py-2">
+                <x-field name="search" label="Search items" hint="Item code, barcode or HUID" :value="request('search')" />
+                <x-field name="branch_id" id="filter_branch_id" label="Branch" type="select">
                     <option value="">All branches</option>
                     @foreach($branches as $b)
                         <option value="{{ $b->id }}" {{ request('branch_id') == $b->id ? 'selected' : '' }}>{{ $b->name }}</option>
                     @endforeach
-                </select>
-                <select name="status" class="border border-slate-300 rounded-lg px-3 py-2">
-                    <option value="">All status</option>
+                </x-field>
+                <x-field name="status" label="Status" type="select">
+                    <option value="">All statuses</option>
                     @foreach(['available', 'reserved', 'sold', 'damaged', 'lost'] as $st)
                         <option value="{{ $st }}" {{ request('status') === $st ? 'selected' : '' }}>{{ ucfirst($st) }}</option>
                     @endforeach
-                </select>
+                </x-field>
                 <button class="bg-slate-800 text-white px-3 py-2 rounded-lg">Filter</button>
             </form>
         </div>
@@ -134,40 +134,40 @@
             <table class="w-full text-sm">
                 <thead class="text-xs text-slate-500 bg-slate-50">
                     <tr>
-                        <th class="px-3 py-2 text-left">Item / barcode</th>
-                        <th class="px-3 py-2 text-left">Product</th>
-                        <th class="px-3 py-2 text-left">Branch / counter</th>
-                        <th class="px-3 py-2 text-right">Gross / Net wt</th>
-                        <th class="px-3 py-2 text-left">HUID</th>
-                        <th class="px-3 py-2 text-center">Status</th>
-                        <th class="px-3 py-2 text-right">Action</th>
+                        <th scope="col" class="px-3 py-2 text-left">Item / barcode</th>
+                        <th scope="col" class="px-3 py-2 text-left">Product</th>
+                        <th scope="col" class="px-3 py-2 text-left">Branch / counter</th>
+                        <th scope="col" class="px-3 py-2 text-right">Gross / Net wt</th>
+                        <th scope="col" class="px-3 py-2 text-left">HUID</th>
+                        <th scope="col" class="px-3 py-2 text-center">Status</th>
+                        <th scope="col" class="px-3 py-2 text-right">Action</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                     @foreach($items as $it)
                         <tr>
                             <td class="px-3 py-2">
-                                <div class="font-medium text-xs text-slate-900">{{ $it->item_code }}</div>
-                                <div class="font-mono text-xs text-slate-400">{{ $it->barcode }}</div>
+                                <div class="font-mono font-medium text-xs text-slate-900">{{ $it->item_code }}</div>
+                                <div class="font-mono text-xs text-slate-500">{{ $it->barcode }}</div>
                             </td>
                             <td class="px-3 py-2">
                                 <div class="font-medium">{{ $it->product->name ?? '' }}</div>
-                                <div class="text-xs text-slate-400">{{ $it->product->metal_type ?? '' }} · {{ $it->purity }}</div>
+                                <div class="text-xs text-slate-500">{{ $it->product->metal_type ?? '' }} · {{ $it->purity }}</div>
                             </td>
                             <td class="px-3 py-2 text-xs">{{ $it->branch->code ?? '' }} · {{ $it->counter->name ?? '-' }}</td>
                             <td class="px-3 py-2 text-right text-xs">
                                 <div>G: {{ number_format($it->gross_weight, 3) }}g</div>
-                                <div class="font-medium text-amber-700">N: {{ number_format($it->net_weight, 3) }}g</div>
+                                <div class="font-medium text-slate-900">N: {{ number_format($it->net_weight, 3) }}g</div>
                             </td>
                             <td class="px-3 py-2 font-mono text-xs">{{ $it->huid ?? '-' }}</td>
                             <td class="px-3 py-2 text-center">
-                                <span class="px-2 py-0.5 text-xs rounded-md {{ $it->status === 'available' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-700' }}">{{ ucfirst($it->status) }}</span>
+                                <span class="px-2 py-1 text-xs rounded-md {{ $it->status === 'available' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-700' }}">{{ ucfirst($it->status) }}</span>
                             </td>
                             <td class="px-3 py-2 text-right whitespace-nowrap">
                                 <form action="{{ route('inventory.destroy', $it) }}" method="POST" class="inline" onsubmit="return confirm('Delete piece {{ $it->item_code }} ({{ $it->net_weight }}g)?');">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="text-xs bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-600 hover:text-white px-2 py-0.5 rounded transition-colors">Delete</button>
+                                    <button type="submit" class="text-xs bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-700 hover:text-white px-2 py-1 rounded-md transition-colors">Delete</button>
                                 </form>
                             </td>
                         </tr>
@@ -179,4 +179,3 @@
     </div>
 </div>
 @endsection
-

@@ -10,27 +10,27 @@
             <h2 class="text-base font-medium text-slate-800 mb-3">Register customer</h2>
             <form action="{{ route('crm.store') }}" method="POST" class="space-y-3 text-xs">
                 @csrf
-                <input type="text" name="name" required placeholder="Full name" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                <x-field name="name" label="Full name" required />
                 <div class="grid grid-cols-2 gap-2">
-                    <input type="text" name="phone" required placeholder="Mobile number" class="border border-slate-300 rounded-lg px-3 py-2">
-                    <input type="email" name="email" placeholder="Email" class="border border-slate-300 rounded-lg px-3 py-2">
+                    <x-field name="phone" label="Mobile number" type="tel" required />
+                    <x-field name="email" label="Email" type="email" />
                 </div>
                 <div class="grid grid-cols-2 gap-2">
-                    <div><label class="text-slate-500">DOB</label><input type="date" name="dob" class="w-full border border-slate-300 rounded-lg px-2 py-2"></div>
-                    <div><label class="text-slate-500">Anniversary</label><input type="date" name="anniversary" class="w-full border border-slate-300 rounded-lg px-2 py-2"></div>
+                    <x-field name="dob" label="Date of birth" type="date" />
+                    <x-field name="anniversary" label="Anniversary" type="date" />
                 </div>
                 <div class="grid grid-cols-3 gap-2">
-                    <input type="text" name="pan_number" placeholder="PAN number" class="border border-slate-300 rounded-lg px-3 py-2">
-                    <select name="group_tier" class="border border-slate-300 rounded-lg px-2 py-2">
+                    <x-field name="pan_number" label="PAN number" />
+                    <x-field name="group_tier" label="Tier" type="select">
                         <option value="standard">Standard</option>
                         <option value="silver">Silver</option>
                         <option value="gold">Gold</option>
                         <option value="vip">VIP</option>
-                    </select>
-                    <input type="number" name="credit_limit" value="0" placeholder="Credit limit" class="border border-slate-300 rounded-lg px-2 py-2">
+                    </x-field>
+                    <x-field name="credit_limit" label="Credit limit" type="number" :value="0" />
                 </div>
-                <input type="text" name="address" placeholder="Address" class="w-full border border-slate-300 rounded-lg px-3 py-2">
-                <button class="w-full bg-amber-700 hover:bg-amber-800 text-white font-medium py-2 rounded-lg">Add customer</button>
+                <x-field name="address" label="Address" />
+                <button class="w-full bg-amber-700 hover:bg-amber-800 min-h-11 text-white font-medium py-2 rounded-lg">Add customer</button>
             </form>
         </div>
 
@@ -53,43 +53,33 @@
         }">
             <div class="flex items-center justify-between mb-2">
                 <h2 class="text-base font-medium text-slate-800">Launch campaign</h2>
-                <span class="font-mono text-xs text-slate-500">Targeted outreach</span>
+                <span class="text-xs text-slate-500">Targeted outreach</span>
             </div>
             <p class="text-xs text-slate-500 mb-3">Send personalized greetings and promotional offers via WhatsApp, SMS, or Email.</p>
 
             <form action="{{ route('crm.campaigns.store') }}" method="POST" class="space-y-3 text-xs">
                 @csrf
-                <div>
-                    <label class="block font-medium text-slate-600 mb-1">Campaign title</label>
-                    <input type="text" name="title" required value="Upcoming Birthday & Milestone Greeting" placeholder="Campaign title" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs">
-                </div>
+                <x-field name="title" label="Campaign title" required :value="'Upcoming Birthday & Milestone Greeting'" />
 
                 <div class="grid grid-cols-2 gap-2">
-                    <div>
-                        <label class="block font-medium text-slate-600 mb-1">Channel</label>
-                        <select name="channel" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-xs">
-                            <option value="whatsapp">WhatsApp</option>
-                            <option value="sms">SMS</option>
-                            <option value="email">Email</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block font-medium text-slate-600 mb-1">Occasion / event</label>
-                        <select name="occasion" x-model="occasion" @change="updateTemplate()" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-xs">
-                            <option value="birthday">Birthday</option>
-                            <option value="anniversary">Anniversary</option>
-                            <option value="akshaya_tritiya">Akshaya Tritiya</option>
-                            <option value="dhanteras">Dhanteras</option>
-                            <option value="diwali">Diwali</option>
-                            <option value="collection">New collection</option>
-                            <option value="loyalty">Loyalty rewards</option>
-                        </select>
-                    </div>
+                    <x-field name="channel" label="Channel" type="select">
+                        <option value="whatsapp">WhatsApp</option>
+                        <option value="sms">SMS</option>
+                        <option value="email">Email</option>
+                    </x-field>
+                    <x-field name="occasion" label="Occasion / event" type="select" x-model="occasion" @change="updateTemplate()">
+                        <option value="birthday">Birthday</option>
+                        <option value="anniversary">Anniversary</option>
+                        <option value="akshaya_tritiya">Akshaya Tritiya</option>
+                        <option value="dhanteras">Dhanteras</option>
+                        <option value="diwali">Diwali</option>
+                        <option value="collection">New collection</option>
+                        <option value="loyalty">Loyalty rewards</option>
+                    </x-field>
                 </div>
 
                 <div>
-                    <label class="block font-medium text-slate-600 mb-1">Audience target window</label>
-                    <select name="target_group" x-model="target" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-xs font-medium text-slate-800 bg-amber-50/50">
+                    <x-field name="target_group" label="Audience target window" type="select" x-model="target">
                         <optgroup label="Birthday Timing Windows">
                             <option value="birthday_today">Birthday today (1 day)</option>
                             <option value="birthday_7days">Birthday in next 7 days</option>
@@ -110,18 +100,21 @@
                             <option value="gold">Gold tier customers</option>
                             <option value="silver">Silver tier customers</option>
                         </optgroup>
-                    </select>
+                    </x-field>
                 </div>
 
                 <div>
                     <div class="flex justify-between items-center mb-1">
-                        <label class="block font-medium text-slate-600">Message (supports {name}, {occasion})</label>
+                        <label for="campaign-message" class="block font-medium text-slate-600">Message (supports {name}, {occasion})</label>
                         <button type="button" @click="updateTemplate()" class="text-xs text-amber-700 hover:underline">Reset template</button>
                     </div>
-                    <textarea name="message" x-model="message" rows="3" required placeholder="Message" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs"></textarea>
+                    <textarea id="campaign-message" name="message" x-model="message" rows="3" required placeholder="Message" aria-describedby="campaign-message-error" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs"></textarea>
+                    @error('message')
+                        <p id="campaign-message-error" class="text-xs text-rose-600 mt-1" role="alert">{{ $message }}</p>
+                    @enderror
                 </div>
 
-                <button class="w-full bg-slate-900 hover:bg-slate-800 text-white font-medium py-2 rounded-lg text-xs transition-colors">
+                <button class="w-full bg-amber-700 hover:bg-amber-800 min-h-11 text-white font-medium py-2 rounded-lg text-xs transition-colors">
                     Dispatch campaign
                 </button>
             </form>
@@ -184,7 +177,7 @@
                                 </div>
                             </div>
                             <div class="flex items-center gap-2">
-                                <a href="{{ $waUrl }}" target="_blank" rel="noopener noreferrer" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1 rounded text-xs font-medium flex items-center gap-1 transition-colors" title="Open WhatsApp Chat with pre-filled greeting">
+                                <a href="{{ $waUrl }}" target="_blank" rel="noopener noreferrer" class="bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-2 rounded-lg text-xs font-medium flex items-center gap-2 transition-colors" title="Open WhatsApp Chat with pre-filled greeting">
                                     <x-icon name="chat" /> WhatsApp
                                 </a>
                                 <form action="{{ route('crm.campaigns.direct') }}" method="POST" class="inline">
@@ -193,12 +186,12 @@
                                     <input type="hidden" name="occasion" value="{{ $evt['type'] }}">
                                     <input type="hidden" name="channel" value="sms">
                                     <input type="hidden" name="message" value="{{ $greetingText }}">
-                                    <button class="bg-slate-800 hover:bg-slate-900 text-white px-2 py-1 rounded text-xs transition-colors">SMS</button>
+                                    <button class="bg-slate-800 hover:bg-slate-900 text-white px-3 py-2 rounded-lg text-xs transition-colors">SMS</button>
                                 </form>
                             </div>
                         </div>
                     @empty
-                        <div class="text-xs text-slate-400 py-3 text-center border border-dashed rounded-lg">
+                        <div class="text-xs text-slate-500 py-3 text-center border border-dashed rounded-lg">
                             No birthdays or anniversaries in this {{ $window === 'today' ? 'day' : ($window === '7days' ? 'week' : ($window === '30days' ? 'month' : 'window')) }}.
                         </div>
                     @endforelse
@@ -210,7 +203,7 @@
                 <h3 class="text-sm font-medium text-slate-800 mb-2">Recent campaigns</h3>
                 <div class="space-y-2">
                     @forelse($campaigns as $camp)
-                        <div class="text-xs py-2 px-2 rounded border border-slate-100 bg-slate-50/50 flex justify-between items-center">
+                        <div class="text-xs py-2 px-2 rounded-lg border border-slate-100 bg-slate-50/50 flex justify-between items-center">
                             <div>
                                 <div class="font-medium text-slate-800">{{ $camp->title }}</div>
                                 <div class="text-xs text-slate-500">{{ $camp->channel }} · Sent to {{ $camp->sent_count }} · {{ ucfirst(str_replace('_', ' ', $camp->occasion)) }}</div>
@@ -222,7 +215,7 @@
                             </form>
                         </div>
                     @empty
-                        <div class="text-xs text-slate-400">No campaigns launched yet.</div>
+                        <div class="text-xs text-slate-500">No campaigns launched yet.</div>
                     @endforelse
                 </div>
             </div>
@@ -234,21 +227,21 @@
         <div class="flex items-center justify-between mb-4">
             <h2 class="text-base font-medium text-slate-800">Customer directory</h2>
             <form method="GET" class="flex gap-2 text-xs">
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="Search customers" class="border border-slate-300 rounded-lg px-3 py-2">
-                <button class="bg-slate-800 text-white px-3 py-2 rounded-lg">Search</button>
+                <input type="text" name="search" value="{{ request('search') }}" aria-label="Search customers" placeholder="Search customers" class="border border-slate-300 rounded-lg px-3 py-2">
+                <button class="bg-amber-700 hover:bg-amber-800 min-h-11 text-white px-3 py-2 rounded-lg font-medium">Search</button>
             </form>
         </div>
         <div class="overflow-x-auto">
             <table class="w-full text-sm">
                 <thead class="bg-slate-50 text-xs text-slate-500">
                     <tr>
-                        <th class="px-3 py-2 text-left">Customer</th>
-                        <th class="px-3 py-2 text-left">Tier</th>
-                        <th class="px-3 py-2 text-right">Purchases</th>
-                        <th class="px-3 py-2 text-right">Lifetime value</th>
-                        <th class="px-3 py-2 text-right">Loyalty pts</th>
-                        <th class="px-3 py-2 text-right">Outstanding</th>
-                        <th class="px-3 py-2 text-right">Action</th>
+                        <th scope="col" class="px-3 py-2 text-left">Customer</th>
+                        <th scope="col" class="px-3 py-2 text-left">Tier</th>
+                        <th scope="col" class="px-3 py-2 text-right">Purchases</th>
+                        <th scope="col" class="px-3 py-2 text-right">Lifetime value</th>
+                        <th scope="col" class="px-3 py-2 text-right">Loyalty pts</th>
+                        <th scope="col" class="px-3 py-2 text-right">Outstanding</th>
+                        <th scope="col" class="px-3 py-2 text-right">Action</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
