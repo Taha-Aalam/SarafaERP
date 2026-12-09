@@ -5,7 +5,7 @@
 @section('content')
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
     <!-- Diamonds & Precious Stones -->
-    <div class="space-y-4">
+    <div class="space-y-6">
         <div class="bg-white rounded-xl border border-slate-200 p-5">
             <h2 class="text-base font-medium text-slate-800 mb-3">Add certified diamond / gemstone</h2>
             <form action="{{ route('stones.store') }}" method="POST" class="space-y-3 text-xs">
@@ -30,7 +30,7 @@
                     <x-field name="cost_price" label="Cost (₹)" type="number" step="1" required />
                     <x-field name="selling_price" label="Selling price (₹)" type="number" step="1" required />
                 </div>
-                <button class="w-full bg-slate-900 text-white py-2 rounded-lg font-medium">Add stone to vault</button>
+                <button class="w-full bg-amber-700 hover:bg-amber-800 min-h-11 text-white font-medium py-2 rounded-lg">Add stone to vault</button>
             </form>
         </div>
 
@@ -72,7 +72,7 @@
     </div>
 
     <!-- Hallmarking & HUID -->
-    <div class="space-y-4">
+    <div class="space-y-6">
         <div class="bg-white rounded-xl border border-slate-200 p-5">
             <h2 class="text-base font-medium text-slate-800 mb-3">BIS hallmarking & HUID dispatch / registration</h2>
             <form action="{{ route('hallmark.store') }}" method="POST" class="space-y-3 text-xs">

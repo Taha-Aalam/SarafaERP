@@ -10,27 +10,24 @@
             <h2 class="text-sm font-medium text-slate-900">Live showroom rate board</h2>
             <p class="text-xs text-slate-500 mt-1">Rates used across POS billing, jewellery valuation, and old gold exchange.</p>
             <p class="text-xs mt-1 flex flex-wrap items-center gap-2">
-                <span class="inline-block w-2 h-2 rounded-full {{ $rateIsStale ? 'bg-red-500' : 'bg-emerald-500' }}" role="img" aria-label="{{ $rateIsStale ? 'Rate stale' : 'Rate current' }}"></span>
+                <span class="inline-block w-2 h-2 rounded-full {{ $rateIsStale ? 'bg-rose-500' : 'bg-emerald-500' }}" role="img" aria-label="{{ $rateIsStale ? 'Rate stale' : 'Rate current' }}"></span>
                 <span class="text-slate-600">Live source: <span class="font-medium text-slate-800">{{ $rateCityName }}</span> · {{ $liveGold24k?->notes ?? '—' }}</span>
                 <span class="text-slate-500">as of {{ $liveGold24k?->effective_at?->timezone('Asia/Kolkata')->format('d M Y, h:i A') ?? 'no approved rate' }} IST</span>
                 @if($rateIsStale)
-                    <span class="px-2 py-0.5 rounded-md bg-red-100 text-red-700 font-medium">STALE — older than 2h in market hours</span>
+                    <span class="px-2 py-1 rounded-md bg-rose-100 text-rose-700 font-medium">Stale — older than 2h in market hours</span>
                 @else
-                    <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-700 font-medium">CURRENT</span>
+                    <span class="px-2 py-1 rounded-md bg-emerald-100 text-emerald-700 font-medium">Current</span>
                 @endif
             </p>
         </div>
-        <form action="{{ route('rates.sync') }}" method="POST" class="flex flex-wrap items-center gap-2">
+        <form action="{{ route('rates.sync') }}" method="POST" class="flex flex-wrap items-end gap-2">
             @csrf
-            <div class="flex items-center gap-2 bg-white border border-slate-200 rounded-lg px-3 py-2">
-                <x-icon name="map-pin" class="text-slate-500" />
-                <div class="w-36">
-                    <x-field name="city" label="Market hub" type="select">
-                        @foreach($cities as $slug => $cName)
-                            <option value="{{ $slug }}" {{ ($selectedCity ?? 'india') === $slug ? 'selected' : '' }}>{{ $cName }}</option>
-                        @endforeach
-                    </x-field>
-                </div>
+            <div class="w-64">
+                <x-field name="city" label="Market hub" type="select">
+                    @foreach($cities as $slug => $cName)
+                        <option value="{{ $slug }}" {{ ($selectedCity ?? 'india') === $slug ? 'selected' : '' }}>{{ $cName }}</option>
+                    @endforeach
+                </x-field>
             </div>
             <button type="submit" class="bg-amber-700 hover:bg-amber-800 min-h-11 text-white font-medium text-xs px-4 py-2 rounded-lg flex items-center gap-2 transition-colors">
                 <x-icon name="refresh" /> Sync live market rates

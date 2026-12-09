@@ -55,28 +55,28 @@
 
     <!-- Secondary KPIs -->
     <div class="bg-white rounded-xl border border-slate-200 p-5">
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 divide-x divide-slate-100">
-            <div class="px-4 first:pl-0">
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 lg:gap-0 lg:divide-x lg:divide-slate-100">
+            <div class="lg:px-4 lg:first:pl-0">
                 <div class="text-xs text-slate-500">Gold sales</div>
                 <div class="text-base font-medium text-slate-900 mt-1">₹{{ number_format($metalSales['Gold']->total ?? 0, 0) }}</div>
             </div>
-            <div class="px-4">
+            <div class="lg:px-4">
                 <div class="text-xs text-slate-500">Silver sales</div>
                 <div class="text-base font-medium text-slate-900 mt-1">₹{{ number_format($metalSales['Silver']->total ?? 0, 0) }}</div>
             </div>
-            <div class="px-4">
+            <div class="lg:px-4">
                 <div class="text-xs text-slate-500">Diamond sales</div>
                 <div class="text-base font-medium text-slate-900 mt-1">₹{{ number_format($diamondSales, 0) }}</div>
             </div>
-            <div class="px-4">
+            <div class="lg:px-4">
                 <div class="text-xs text-slate-500">Total purchases</div>
                 <div class="text-base font-medium text-slate-900 mt-1">₹{{ number_format($totalPurchaseValue, 0) }}</div>
             </div>
-            <div class="px-4">
+            <div class="lg:px-4">
                 <div class="text-xs text-slate-500">Old gold exchange</div>
                 <div class="text-base font-medium text-slate-900 mt-1">{{ $oldGoldCount }} · ₹{{ number_format($oldGoldValue, 0) }}</div>
             </div>
-            <div class="px-4">
+            <div class="lg:px-4">
                 <div class="text-xs text-slate-500">Pending orders / repairs</div>
                 <div class="text-base font-medium text-slate-900 mt-1">{{ $pendingOrders }} / {{ $pendingRepairs }}</div>
             </div>

@@ -24,7 +24,7 @@
             <div class="text-xs text-slate-500">{{ $invoice->branch->name }} · {{ $invoice->branch->address }}, {{ $invoice->branch->city }}</div>
             <div class="text-xs text-slate-500">GSTIN: <span class="font-mono">{{ $invoice->branch->gstin }}</span> · Ph: {{ $invoice->branch->phone }}</div>
             @if($format === 'a4')
-                <div class="text-xs text-slate-400 mt-1">{{ $businessTagline ?? config('brand.tagline') }}</div>
+                <div class="text-xs text-slate-500 mt-1">{{ $businessTagline ?? config('brand.tagline') }}</div>
             @endif
             <div class="mt-2 inline-block px-3 py-1 rounded-md bg-amber-100 text-amber-800 font-medium text-xs">{{ $invoice->invoice_type }} Invoice</div>
         </div>

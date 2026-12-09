@@ -30,10 +30,10 @@
                 <x-field name="tested_purity" label="Tested purity" type="text" :value="'22K'" required />
                 <x-field name="purity_pct" label="Purity %" type="number" step="0.01" required x-model.number="purityPct" />
                 <div class="space-y-2">
-                    <label for="applied_rate" class="block text-xs font-medium text-slate-700">24K rate (₹/g) * @if($canOverrideRate)<span class="text-amber-700">· override</span>@else<span class="text-slate-400">· auto</span>@endif</label>
+                    <label for="applied_rate" class="block text-xs font-medium text-slate-700">24K rate (₹/g) * @if($canOverrideRate)<span class="text-amber-700">· override</span>@else<span class="text-slate-500">· auto</span>@endif</label>
                     <input id="applied_rate" name="applied_rate" type="number" step="0.01" required x-model.number="rate" @readonly(!$canOverrideRate) class="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none {{ $canOverrideRate ? 'border-amber-300 bg-amber-50 focus:ring-2 focus:ring-amber-700' : 'border-slate-300 bg-slate-100 text-slate-600' }}">
-                    <p class="text-[11px] text-slate-400">@if($rate24kEffectiveAt) Latest approved 24K rate as of {{ $rate24kEffectiveAt }} @else Latest approved 24K rate @endif</p>
-                    <p class="text-[11px] text-amber-700" x-show="Math.abs(rate - {{ $rate24k }}) > 0.005">Override · approved ₹{{ number_format($rate24k, 2) }}/g</p>
+                    <p class="text-xs text-slate-500">@if($rate24kEffectiveAt) Latest approved 24K rate as of {{ $rate24kEffectiveAt }} @else Latest approved 24K rate @endif</p>
+                    <p class="text-xs text-amber-700" x-show="Math.abs(rate - {{ $rate24k }}) > 0.005">Override · approved ₹{{ number_format($rate24k, 2) }}/g</p>
                 </div>
             </div>
             <div class="grid grid-cols-3 gap-2">
@@ -95,7 +95,7 @@
                                         <div class="w-24">
                                             <x-field name="refinery_name" label="Refinery name" :value="'MMTC-PAMP'" />
                                         </div>
-                                        <button class="bg-slate-800 text-white px-2 py-1 rounded-lg text-xs">Send</button>
+                                        <button class="self-end bg-amber-700 hover:bg-amber-800 text-white px-3 py-2 rounded-lg text-xs font-medium transition-colors">Send</button>
                                     </form>
                                 @else
                                     <span class="text-emerald-700 font-medium">{{ $p->refinery_name }}</span>

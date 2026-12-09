@@ -108,7 +108,7 @@
                         <label for="campaign-message" class="block font-medium text-slate-600">Message (supports {name}, {occasion})</label>
                         <button type="button" @click="updateTemplate()" class="text-xs text-amber-700 hover:underline">Reset template</button>
                     </div>
-                    <textarea id="campaign-message" name="message" x-model="message" rows="3" required placeholder="Message" aria-describedby="campaign-message-error" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs"></textarea>
+                    <textarea id="campaign-message" name="message" x-model="message" rows="3" required placeholder="Message" aria-describedby="campaign-message-error" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-700"></textarea>
                     @error('message')
                         <p id="campaign-message-error" class="text-xs text-rose-600 mt-1" role="alert">{{ $message }}</p>
                     @enderror
@@ -172,7 +172,7 @@
                                     <span class="font-mono text-xs text-slate-500 capitalize">{{ $c->group_tier }}</span>
                                 </div>
                                 <div class="text-xs text-slate-500 mt-1">
-                                    {{ $evt['event_name'] }}: <strong class="text-amber-900">{{ $evt['next_date']->format('d M') }}</strong>
+                                    {{ $evt['event_name'] }}: <span class="font-medium text-amber-900">{{ $evt['next_date']->format('d M') }}</span>
                                     · <span class="{{ $evt['days_until'] === 0 ? 'text-rose-600 font-medium' : 'text-emerald-700 font-medium' }}">{{ $evt['badge'] }}</span>
                                 </div>
                             </div>
@@ -227,7 +227,7 @@
         <div class="flex items-center justify-between mb-4">
             <h2 class="text-base font-medium text-slate-800">Customer directory</h2>
             <form method="GET" class="flex gap-2 text-xs">
-                <input type="text" name="search" value="{{ request('search') }}" aria-label="Search customers" placeholder="Search customers" class="border border-slate-300 rounded-lg px-3 py-2">
+                <input type="text" name="search" value="{{ request('search') }}" aria-label="Search customers" placeholder="Search customers" class="border border-slate-300 rounded-lg px-3 py-2 min-h-11 bg-white text-sm placeholder:text-slate-500">
                 <button class="bg-amber-700 hover:bg-amber-800 min-h-11 text-white px-3 py-2 rounded-lg font-medium">Search</button>
             </form>
         </div>

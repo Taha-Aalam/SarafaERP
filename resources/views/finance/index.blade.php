@@ -56,7 +56,7 @@
                         <x-field name="voucher_date" label="Voucher date" type="date" :value="date('Y-m-d')" required :id="'voucher-date'" />
                     </div>
                     <x-field name="narration" label="Narration" required :id="'voucher-narration'" />
-                    <button class="w-full bg-slate-900 text-white font-medium py-2 rounded-lg">Post voucher</button>
+                    <button class="w-full bg-amber-700 hover:bg-amber-800 min-h-11 text-white font-medium py-2 rounded-lg">Post voucher</button>
                 </form>
             </div>
 
@@ -78,7 +78,7 @@
                         </x-field>
                     </div>
                     <x-field name="description" label="Description" required :id="'expense-description'" />
-                    <button class="w-full bg-amber-700 min-h-11 text-white font-medium py-2 rounded-lg">Save expense</button>
+                    <button class="w-full bg-amber-700 hover:bg-amber-800 min-h-11 text-white font-medium py-2 rounded-lg transition-colors">Save expense</button>
                 </form>
             </div>
         </div>

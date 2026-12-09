@@ -19,7 +19,7 @@
 <div class="min-h-[100dvh] w-full flex" x-data="{ sidebarOpen: false }" @keydown.escape.window="sidebarOpen = false">
     <div x-show="sidebarOpen" @click="sidebarOpen = false" class="fixed inset-0 z-30 bg-slate-950/50 lg:hidden" aria-hidden="true"></div>
     <!-- Sidebar -->
-    <aside x-show="sidebarOpen" class="no-print fixed inset-y-0 left-0 z-40 w-64 bg-slate-900 text-slate-300 flex-shrink-0 flex flex-col border-r border-slate-800 lg:sticky lg:top-0 lg:h-[100dvh] lg:!flex">
+    <aside x-show="sidebarOpen" class="no-print fixed inset-y-0 left-0 z-40 w-64 bg-slate-900 text-slate-300 shrink-0 flex flex-col border-r border-slate-800 lg:sticky lg:top-0 lg:h-[100dvh] lg:!flex">
         <div class="px-5 py-4 border-b border-slate-800 flex items-center gap-3">
             <x-brand-mark variant="dark" :size="36" class="text-white" />
             <div class="min-w-0 flex-1">
@@ -115,37 +115,38 @@
 
     <!-- Main content -->
     <div class="flex-1 flex flex-col min-w-0">
-        <header class="no-print bg-white border-b border-slate-200 px-6 py-3 flex items-center justify-between gap-4">
+        <header class="no-print bg-white border-b border-slate-200 px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
             <div class="flex items-center gap-3 min-w-0">
-                <button type="button" class="lg:hidden inline-flex items-center gap-2 border border-slate-300 rounded-lg px-3 py-2 text-xs font-medium text-slate-700" :aria-expanded="sidebarOpen" @click="sidebarOpen = ! sidebarOpen"><x-icon name="menu" /> Menu</button>
+                <button type="button" class="lg:hidden inline-flex items-center gap-2 border border-slate-300 rounded-lg px-3 py-2 min-h-11 whitespace-nowrap text-xs font-medium text-slate-700" :aria-expanded="sidebarOpen" @click="sidebarOpen = ! sidebarOpen"><x-icon name="menu" /> Menu</button>
                 <h1 class="text-base font-medium text-slate-900 truncate">@yield('header', 'Dashboard')</h1>
             </div>
 
-            <div class="flex items-center gap-4 text-xs">
+            <div class="flex items-center gap-2 sm:gap-4 text-xs">
                 @php($tickerGold24k = \App\Models\MetalRate::latestApprovedRow('Gold', '24K'))
                 @php($tickerStale = \App\Models\MetalRate::latestRateIsStale())
                 <div class="hidden md:flex items-center gap-3 rounded-lg bg-slate-50 px-3 py-2 font-mono text-slate-600 tabular-nums">
-                    <span class="inline-block w-2 h-2 rounded-full {{ $tickerStale ? 'bg-red-500' : 'bg-emerald-500' }}" role="img" aria-label="{{ $tickerStale ? 'Rate stale' : 'Rate current' }}"></span>
+                    <span class="inline-block w-2 h-2 rounded-full {{ $tickerStale ? 'bg-rose-500' : 'bg-emerald-500' }}" role="img" aria-label="{{ $tickerStale ? 'Rate stale' : 'Rate current' }}"></span>
                     <span>24K ₹{{ number_format(\App\Models\MetalRate::latestRate('Gold', '24K'), 0) }}/g</span>
-                    <span class="text-slate-300">|</span>
+                    <span class="text-slate-300" aria-hidden="true">|</span>
                     <span>22K ₹{{ number_format(\App\Models\MetalRate::latestRate('Gold', '22K'), 0) }}/g</span>
-                    <span class="text-slate-300">|</span>
+                    <span class="text-slate-300" aria-hidden="true">|</span>
                     <span>Silver ₹{{ number_format(\App\Models\MetalRate::latestRate('Silver', '999'), 0) }}/g</span>
-                    <span class="text-slate-300">|</span>
+                    <span class="text-slate-300" aria-hidden="true">|</span>
                     <span>as of {{ $tickerGold24k?->effective_at?->timezone('Asia/Kolkata')->format('d M, h:i A') ?? '—' }}</span>
                     @if($tickerStale)
-                        <span class="px-2 py-0.5 rounded-md bg-red-100 text-red-700 font-medium">STALE</span>
+                        <span class="px-2 py-1 rounded-md bg-rose-100 text-rose-700 font-medium">Stale</span>
                     @endif
                 </div>
-                <a href="{{ route('pos.index') }}" class="inline-flex items-center gap-2 bg-amber-700 hover:bg-amber-800 min-h-11 text-white px-4 py-2 rounded-lg font-medium transition-colors"><x-icon name="plus" /> New bill</a>
+                <a href="{{ route('pos.index') }}" class="inline-flex items-center gap-2 whitespace-nowrap bg-amber-700 hover:bg-amber-800 min-h-11 text-white px-3 sm:px-4 py-2 rounded-lg font-medium transition-colors"><x-icon name="plus" /> New bill</a>
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
-                    <button type="submit" class="text-slate-500 hover:text-slate-900 font-medium px-2 py-1 transition-colors">Log out</button>
+                    <button type="submit" class="inline-flex items-center min-h-11 whitespace-nowrap text-slate-500 hover:text-slate-900 font-medium px-2 transition-colors">Log out</button>
                 </form>
             </div>
         </header>
 
         <!-- Alerts -->
+        @if(session('success') || $errors->any())
         <div class="px-6 pt-6 no-print">
             @if(session('success'))
                 <x-alert tone="success">{{ session('success') }}</x-alert>
@@ -160,6 +161,7 @@
                 </x-alert>
             @endif
         </div>
+        @endif
 
         <!-- Page body -->
         <main id="main-content" class="flex-1 px-6 pb-8 pt-2">

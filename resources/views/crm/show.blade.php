@@ -17,8 +17,8 @@
             <div><span class="text-slate-500">PAN:</span> <span class="font-mono">{{ $customer->pan_number ?? '-' }}</span></div>
             <div><span class="text-slate-500">DOB:</span> {{ $customer->dob?->format('d M Y') ?? '-' }}</div>
             <div><span class="text-slate-500">Anniversary:</span> {{ $customer->anniversary?->format('d M Y') ?? '-' }}</div>
-            <div><span class="text-slate-500">Loyalty points:</span> <strong class="text-slate-900">{{ $customer->loyalty_points }}</strong></div>
-            <div><span class="text-slate-500">Outstanding:</span> <strong class="text-rose-600">₹{{ number_format($customer->outstanding_balance, 2) }}</strong></div>
+            <div><span class="text-slate-500">Loyalty points:</span> <span class="font-medium text-slate-900">{{ $customer->loyalty_points }}</span></div>
+            <div><span class="text-slate-500">Outstanding:</span> <span class="font-medium text-rose-600">₹{{ number_format($customer->outstanding_balance, 2) }}</span></div>
         </div>
 
         <form action="{{ route('crm.loyalty', $customer) }}" method="POST" class="border-t border-slate-100 pt-3 space-y-3">

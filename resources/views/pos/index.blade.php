@@ -53,29 +53,29 @@
                         <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2 text-xs">
                             <div>
                                 <label :for="'gross-' + idx" class="block text-slate-500">Gross (g)</label>
-                                <input type="number" step="0.001" :id="'gross-' + idx" x-model.number="row.gross_weight" @input="row.net_weight = Math.max(0, +(row.gross_weight - row.stone_weight).toFixed(3))" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm bg-white">
+                                <input type="number" step="0.001" :id="'gross-' + idx" x-model.number="row.gross_weight" @input="row.net_weight = Math.max(0, +(row.gross_weight - row.stone_weight).toFixed(3))" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-700">
                             </div>
                             <div>
                                 <label :for="'stone-' + idx" class="block text-slate-500">Stone (g)</label>
-                                <input type="number" step="0.001" :id="'stone-' + idx" x-model.number="row.stone_weight" @input="row.net_weight = Math.max(0, +(row.gross_weight - row.stone_weight).toFixed(3))" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm bg-white">
+                                <input type="number" step="0.001" :id="'stone-' + idx" x-model.number="row.stone_weight" @input="row.net_weight = Math.max(0, +(row.gross_weight - row.stone_weight).toFixed(3))" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-700">
                             </div>
                             <div>
                                 <label :for="'net-' + idx" class="block text-slate-500">Net wt (g)</label>
-                                <input type="number" step="0.001" :id="'net-' + idx" x-model.number="row.net_weight" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm bg-white font-medium">
+                                <input type="number" step="0.001" :id="'net-' + idx" x-model.number="row.net_weight" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm bg-white font-medium focus:outline-none focus:ring-2 focus:ring-amber-700">
                             </div>
                             <div>
-                                <label :for="'rate-' + idx" class="block text-slate-500">Rate (₹/g) @if($canOverrideRate)<span class="text-amber-700 font-medium">· override</span>@else<span class="text-slate-400">· auto</span>@endif</label>
+                                <label :for="'rate-' + idx" class="block text-slate-500">Rate (₹/g) @if($canOverrideRate)<span class="text-amber-700 font-medium">· override</span>@else<span class="text-slate-500">· auto</span>@endif</label>
                                 @if($canOverrideRate)
-                                    <input type="number" step="0.01" :id="'rate-' + idx" x-model.number="row.metal_rate" class="w-full border border-amber-300 rounded-lg px-2 py-2 text-sm bg-amber-50">
+                                    <input type="number" step="0.01" :id="'rate-' + idx" x-model.number="row.metal_rate" class="w-full border border-amber-300 rounded-lg px-2 py-2 text-sm bg-amber-50 focus:outline-none focus:ring-2 focus:ring-amber-700">
                                 @else
                                     <input type="number" step="0.01" :id="'rate-' + idx" x-model.number="row.metal_rate" readonly class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm bg-slate-100 text-slate-600" title="Auto-fetched live rate">
                                 @endif
-                                <div class="text-[11px] text-slate-400 mt-0.5" x-text="row.rate_effective_at ? 'as of ' + row.rate_effective_at : ''"></div>
-                                <div class="text-[11px] text-amber-700 mt-0.5" x-show="Math.abs(row.metal_rate - row.original_metal_rate) > 0.005">Override · approved ₹<span x-text="Number(row.original_metal_rate).toLocaleString('en-IN', {minimumFractionDigits: 2})"></span>/g</div>
+                                <div class="text-xs text-slate-500 mt-1" x-text="row.rate_effective_at ? 'as of ' + row.rate_effective_at : ''"></div>
+                                <div class="text-xs text-amber-700 mt-1" x-show="Math.abs(row.metal_rate - row.original_metal_rate) > 0.005">Override · approved ₹<span x-text="Number(row.original_metal_rate).toLocaleString('en-IN', {minimumFractionDigits: 2})"></span>/g</div>
                             </div>
                             <div>
                                 <label :for="'making-type-' + idx" class="block text-slate-500">Making type</label>
-                                <select :id="'making-type-' + idx" x-model="row.making_charge_type" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm bg-white">
+                                <select :id="'making-type-' + idx" x-model="row.making_charge_type" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-700">
                                     <option value="per_gram">₹/Gram</option>
                                     <option value="percentage">% of Gold</option>
                                     <option value="fixed">Fixed ₹</option>
@@ -83,27 +83,27 @@
                             </div>
                             <div>
                                 <label :for="'making-value-' + idx" class="block text-slate-500">Making val</label>
-                                <input type="number" step="0.01" :id="'making-value-' + idx" x-model.number="row.making_charge_rate" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm bg-white">
+                                <input type="number" step="0.01" :id="'making-value-' + idx" x-model.number="row.making_charge_rate" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-700">
                             </div>
                             <div>
                                 <label :for="'wastage-' + idx" class="block text-slate-500">Wastage %</label>
-                                <input type="number" step="0.1" :id="'wastage-' + idx" x-model.number="row.wastage_pct" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm bg-white">
+                                <input type="number" step="0.1" :id="'wastage-' + idx" x-model.number="row.wastage_pct" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-700">
                             </div>
                             <div>
                                 <label :for="'stone-charge-' + idx" class="block text-slate-500">Stone ₹</label>
-                                <input type="number" step="1" :id="'stone-charge-' + idx" x-model.number="row.stone_charge" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm bg-white">
+                                <input type="number" step="1" :id="'stone-charge-' + idx" x-model.number="row.stone_charge" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-700">
                             </div>
                             <div>
                                 <label :for="'diamond-' + idx" class="block text-slate-500">Diamond ₹</label>
-                                <input type="number" step="1" :id="'diamond-' + idx" x-model.number="row.diamond_charge" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm bg-white">
+                                <input type="number" step="1" :id="'diamond-' + idx" x-model.number="row.diamond_charge" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-700">
                             </div>
                             <div>
                                 <label :for="'hallmark-' + idx" class="block text-slate-500">Hallmark ₹</label>
-                                <input type="number" step="1" :id="'hallmark-' + idx" x-model.number="row.hallmark_charge" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm bg-white">
+                                <input type="number" step="1" :id="'hallmark-' + idx" x-model.number="row.hallmark_charge" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-700">
                             </div>
                             <div>
                                 <label :for="'discount-' + idx" class="block text-slate-500">Discount ₹</label>
-                                <input type="number" step="1" :id="'discount-' + idx" x-model.number="row.discount" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm bg-white">
+                                <input type="number" step="1" :id="'discount-' + idx" x-model.number="row.discount" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-700">
                             </div>
                             <div class="flex flex-col justify-end">
                                 <div class="text-xs text-slate-500">Line total (incl. GST)</div>
@@ -190,7 +190,7 @@
                 <!-- Hidden serialized items -->
                 <div id="pos-hidden-items"></div>
 
-                <button type="submit" :disabled="cart.length === 0 || submitting" class="w-full bg-amber-700 hover:bg-amber-800 min-h-11 disabled:bg-amber-900 disabled:text-white text-white font-medium py-3 rounded-lg text-sm transition-colors">
+                <button type="submit" :disabled="cart.length === 0 || submitting" class="w-full bg-amber-700 hover:bg-amber-800 min-h-11 disabled:bg-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed text-white font-medium py-3 rounded-lg text-sm transition-colors">
                     Generate invoice & print
                 </button>
             </div>

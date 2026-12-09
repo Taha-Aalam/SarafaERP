@@ -53,7 +53,7 @@
             <h2 class="text-base font-medium text-slate-800">Product catalog</h2>
             <form method="GET" class="flex gap-2">
                 <x-field name="search" label="Search products" hint="SKU or product name" :value="request('search')" />
-                <button class="bg-slate-800 text-white px-3 py-2 rounded-lg">Filter</button>
+                <button class="self-end bg-amber-700 hover:bg-amber-800 min-h-11 text-white px-4 py-2 rounded-lg font-medium transition-colors">Filter</button>
             </form>
         </div>
         <div class="overflow-x-auto">

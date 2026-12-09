@@ -54,7 +54,7 @@
                     <option value="diamond_supplier">Diamond supplier</option>
                     <option value="manufacturer">Jewellery manufacturer</option>
                 </x-field>
-                <button class="w-full bg-slate-900 text-white font-medium py-2 rounded-lg">Register supplier</button>
+                <button class="w-full bg-amber-700 hover:bg-amber-800 min-h-11 text-white font-medium py-2 rounded-lg">Register supplier</button>
             </form>
         </div>
     </div>
@@ -82,10 +82,10 @@
                                         <input type="hidden" name="purchase_invoice_id" value="{{ $pi->id }}">
                                         <input type="hidden" name="method" value="bank_transfer">
                                         <input type="hidden" name="payment_date" value="{{ date('Y-m-d') }}">
-                                        <div class="w-16">
+                                        <div class="w-24">
                                             <x-field name="amount" label="Amount" type="number" :value="$due" id="pay-amount-{{ $pi->id }}" />
                                         </div>
-                                        <button class="bg-emerald-700 text-white px-2 py-1 rounded-lg text-xs">Pay</button>
+                                        <button class="bg-emerald-700 hover:bg-emerald-800 text-white px-2 py-1 rounded-lg text-xs transition-colors">Pay</button>
                                     </form>
                                 @else
                                     <span class="text-emerald-700 font-medium text-xs">Paid</span>

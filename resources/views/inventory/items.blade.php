@@ -31,7 +31,7 @@
                 <div class="grid grid-cols-3 gap-2">
                     <x-field name="gross_weight" label="Gross weight (g)" type="number" step="0.001" required />
                     <x-field name="stone_weight" label="Stone weight (g)" type="number" step="0.001" value="0" />
-                    <x-field name="diamond_weight" label="Diamond weight (ct)" type="number" step="0.001" value="0" />
+                    <x-field name="diamond_weight" label="Diamond wt (ct)" type="number" step="0.001" value="0" />
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <x-field name="purity" label="Purity" type="select">
@@ -42,7 +42,7 @@
                 <div class="grid grid-cols-3 gap-2">
                     <x-field name="purchase_cost" label="Purchase cost (₹)" type="number" step="1" value="0" />
                     <x-field name="stone_charge" label="Stone charge (₹)" type="number" step="1" value="0" />
-                    <x-field name="diamond_charge" label="Diamond charge (₹)" type="number" step="1" value="0" />
+                    <x-field name="diamond_charge" label="Diamond ₹" type="number" step="1" value="0" />
                 </div>
                 <button class="w-full bg-amber-700 hover:bg-amber-800 min-h-11 text-white font-medium py-2 rounded-lg">Register piece & generate barcode</button>
             </form>
@@ -70,7 +70,7 @@
                     @endforeach
                 </x-field>
                 <x-field name="notes" label="Transfer notes" />
-                <button class="w-full bg-slate-900 text-white font-medium py-2 rounded-lg">Transfer item</button>
+                <button class="w-full bg-amber-700 hover:bg-amber-800 min-h-11 text-white font-medium py-2 rounded-lg">Transfer item</button>
             </form>
 
             <h3 class="text-xs font-medium text-slate-600 mt-5 mb-2">Consumable reorder alerts</h3>
@@ -103,7 +103,7 @@
                 </x-field>
                 <x-field name="new_weight" label="Corrected net weight (g, optional)" type="number" step="0.001" />
                 <x-field name="reason" label="Audit or adjustment reason" required />
-                <button class="w-full bg-slate-800 text-white font-medium py-2 rounded-lg">Record adjustment</button>
+                <button class="w-full bg-amber-700 hover:bg-amber-800 min-h-11 text-white font-medium py-2 rounded-lg">Record adjustment</button>
             </form>
         </div>
     </div>
@@ -126,7 +126,7 @@
                         <option value="{{ $st }}" {{ request('status') === $st ? 'selected' : '' }}>{{ ucfirst($st) }}</option>
                     @endforeach
                 </x-field>
-                <button class="bg-slate-800 text-white px-3 py-2 rounded-lg">Filter</button>
+                <button class="self-end bg-amber-700 hover:bg-amber-800 min-h-11 text-white px-4 py-2 rounded-lg font-medium transition-colors">Filter</button>
             </form>
         </div>
 

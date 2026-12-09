@@ -27,7 +27,7 @@
         </form>
     </div>
 
-    <div class="lg:col-span-2 space-y-4">
+    <div class="lg:col-span-2 space-y-6">
         @foreach($schemes as $scheme)
             <div class="bg-white rounded-xl border border-slate-200 p-5">
                 <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 mb-3">
@@ -55,7 +55,7 @@
                             @else
                                 <form action="{{ route('schemes.pay', $inst) }}" method="POST" class="mt-1">
                                     @csrf
-                                    <button class="bg-amber-700 min-h-11 text-white px-2 py-1 rounded-lg text-xs font-medium">Collect ₹{{ number_format($inst->amount, 0) }}</button>
+                                    <button class="bg-amber-700 hover:bg-amber-800 min-h-11 text-white px-2 py-1 rounded-lg text-xs font-medium transition-colors">Collect ₹{{ number_format($inst->amount, 0) }}</button>
                                 </form>
                             @endif
                         </div>

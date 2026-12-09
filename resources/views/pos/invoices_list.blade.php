@@ -8,7 +8,7 @@
         <div class="flex items-center justify-between mb-4">
             <h2 class="text-base font-medium text-slate-800">All invoices</h2>
             <form method="GET" class="flex gap-2">
-                <input type="text" name="search" value="{{ request('search') }}" aria-label="Search invoices" placeholder="Invoice #" class="border border-slate-300 rounded-lg px-3 py-2 text-xs">
+                <input type="text" name="search" value="{{ request('search') }}" aria-label="Search invoices" placeholder="Invoice #" class="border border-slate-300 rounded-lg px-3 py-2 min-h-11 bg-white text-sm placeholder:text-slate-500">
                 <button class="bg-amber-700 hover:bg-amber-800 min-h-11 text-white px-3 py-2 rounded-lg text-xs font-medium">Search</button>
             </form>
         </div>
