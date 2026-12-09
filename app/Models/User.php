@@ -48,4 +48,14 @@ class User extends Authenticatable
     {
         return true; // All roles have full administrative access across the entire system
     }
+
+    /**
+     * Whether this user may override the auto-fetched metal rate for a
+     * single bill/valuation. Checked against the role column directly,
+     * because hasRole() above is a permissive stub.
+     */
+    public function canOverrideMetalRate(): bool
+    {
+        return in_array($this->role, ['admin', 'manager'], true);
+    }
 }

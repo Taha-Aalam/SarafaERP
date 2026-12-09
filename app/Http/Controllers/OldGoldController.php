@@ -19,9 +19,12 @@ class OldGoldController extends Controller
         $purchases = OldGoldPurchase::with(['customer', 'branch'])->latest()->paginate(20);
         $customers = Customer::orderBy('name')->get();
         $branches = Branch::where('is_active', true)->get();
-        $rate24k = MetalRate::latestRate('Gold', '24K');
+        $rate24kRow = MetalRate::latestApprovedRow('Gold', '24K');
+        $rate24k = $rate24kRow ? (float) $rate24kRow->rate_per_gram : 0.0;
+        $rate24kEffectiveAt = $rate24kRow?->effective_at?->timezone('Asia/Kolkata')->format('d M, h:i A');
+        $canOverrideRate = Auth::user()->canOverrideMetalRate();
 
-        return view('old_gold.index', compact('purchases', 'customers', 'branches', 'rate24k'));
+        return view('old_gold.index', compact('purchases', 'customers', 'branches', 'rate24k', 'rate24kEffectiveAt', 'canOverrideRate'));
     }
 
     public function store(Request $request, JewelleryPriceCalculator $calculator)
@@ -41,11 +44,30 @@ class OldGoldController extends Controller
             'customer_declaration' => 'accepted',
         ]);
 
+        // Applied 24K rate always comes from the latest approved rate; only
+        // admin/manager may override (recorded in the audit log).
+        $approvedRate = MetalRate::latestRate('Gold', '24K', (int) $data['branch_id'] ?: null);
+        $submittedRate = (float) $data['applied_rate'];
+        $canOverrideRate = Auth::user()->canOverrideMetalRate();
+        if ($approvedRate > 0 && abs($submittedRate - $approvedRate) > 0.005) {
+            if (! $canOverrideRate) {
+                $data['applied_rate'] = $approvedRate;
+                $submittedRate = $approvedRate;
+            }
+        }
+
         $calc = $calculator->calculateOldGold($data);
+
+        if ($approvedRate > 0 && abs((float) $calc['applied_rate'] - $approvedRate) > 0.005) {
+            AuditService::log('OldGold', 'metal_rate_override', sprintf(
+                'Old gold valuation: approved 24K rate ₹%s/g, manager override ₹%s/g by %s',
+                number_format($approvedRate, 2), number_format((float) $calc['applied_rate'], 2), Auth::user()->name
+            ));
+        }
         $isManager = Auth::user()->hasRole(['admin', 'manager']);
 
         $record = OldGoldPurchase::create([
-            'receipt_no' => 'OGP-' . strtoupper(Str::random(6)),
+            'receipt_no' => 'OGP-'.strtoupper(Str::random(6)),
             'branch_id' => $data['branch_id'],
             'customer_id' => $data['customer_id'] ?? null,
             'item_description' => $data['item_description'],
@@ -67,7 +89,7 @@ class OldGoldController extends Controller
 
         AuditService::log('OldGold', 'create', "Registered old gold purchase {$record->receipt_no} (₹{$record->valuation_amount})", $record);
 
-        return back()->with('success', "Old gold receipt {$record->receipt_no} created (Valuation: ₹" . number_format($record->valuation_amount, 2) . ").");
+        return back()->with('success', "Old gold receipt {$record->receipt_no} created (Valuation: ₹".number_format($record->valuation_amount, 2).').');
     }
 
     public function transferRefinery(OldGoldPurchase $oldGoldPurchase, Request $request)
@@ -88,7 +110,7 @@ class OldGoldController extends Controller
         $oldGoldPurchase->delete();
 
         AuditService::log('OldGold', 'delete', "Deleted old gold purchase {$rcpt}");
+
         return back()->with('success', "Old gold record {$rcpt} deleted.");
     }
 }
-

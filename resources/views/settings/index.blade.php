@@ -39,7 +39,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                     <x-field name="default_rate_city" label="Live rate city" type="select">
                         @foreach(\App\Services\LiveMetalRateService::CITIES as $cSlug => $cName)
-                            <option value="{{ $cSlug }}" {{ ($settings['default_rate_city'] ?? 'guwahati') === $cSlug ? 'selected' : '' }}>{{ $cName }}</option>
+                            <option value="{{ $cSlug }}" {{ ($settings['default_rate_city'] ?? 'india') === $cSlug ? 'selected' : '' }}>{{ $cName }}</option>
                         @endforeach
                     </x-field>
                     <x-field name="default_making_type" label="Default making type" type="select">

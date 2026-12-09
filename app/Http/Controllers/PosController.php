@@ -35,7 +35,9 @@ class PosController extends Controller
             ->get()
             ->map(function ($item) {
                 $metal = $item->product->metal_type ?? 'Gold';
-                $rate = MetalRate::latestRate($metal, $item->purity, $item->branch_id);
+                $rateRow = MetalRate::latestApprovedRow($metal, $item->purity, $item->branch_id);
+                $rate = $rateRow ? (float) $rateRow->rate_per_gram : 0.0;
+
                 return [
                     'id' => $item->id,
                     'item_code' => $item->item_code,
@@ -48,6 +50,7 @@ class PosController extends Controller
                     'stone_weight' => (float) $item->stone_weight,
                     'net_weight' => (float) $item->net_weight,
                     'metal_rate' => $rate,
+                    'rate_effective_at' => $rateRow?->effective_at?->timezone('Asia/Kolkata')->format('d M, h:i A'),
                     'making_charge_type' => $item->product->making_charge_type ?? 'per_gram',
                     'making_charge_rate' => (float) ($item->product->making_charge_value ?? 600),
                     'wastage_pct' => (float) ($item->product->wastage_pct ?? 0),
@@ -61,10 +64,15 @@ class PosController extends Controller
 
         $recentInvoices = Invoice::with(['customer', 'branch'])->latest('billed_at')->take(10)->get();
         $oldGoldAvailable = OldGoldPurchase::with('customer')->where('status', 'approved')->whereNull('invoice_id')->get();
+        $canOverrideRate = Auth::user()->canOverrideMetalRate();
+        $gold22kRow = MetalRate::latestApprovedRow('Gold', '22K', $branchId);
+        $default22kRate = $gold22kRow ? (float) $gold22kRow->rate_per_gram : 0.0;
+        $default22kEffectiveAt = $gold22kRow?->effective_at?->timezone('Asia/Kolkata')->format('d M, h:i A');
 
         return view('pos.index', compact(
             'branchId', 'branches', 'customers', 'salespersons',
-            'availableItems', 'recentInvoices', 'oldGoldAvailable'
+            'availableItems', 'recentInvoices', 'oldGoldAvailable',
+            'canOverrideRate', 'default22kRate', 'default22kEffectiveAt'
         ));
     }
 
@@ -72,6 +80,7 @@ class PosController extends Controller
     {
         $items = $request->input('items', []);
         $options = $request->only(['discount_amount', 'gst_type', 'rounding_mode', 'old_gold_deduction', 'advance_adjusted', 'scheme_adjusted']);
+
         return response()->json($calculator->calculateInvoice($items, $options));
     }
 
@@ -85,8 +94,35 @@ class PosController extends Controller
         ]);
 
         return DB::transaction(function () use ($request, $calculator) {
+            // Metal rates always come from the latest approved rate. Only
+            // admin/manager users may override, for this bill only; every
+            // override is recorded below (invoice notes + audit log).
+            $canOverrideRate = Auth::user()->canOverrideMetalRate();
+            $rateOverrides = [];
+            $items = collect($request->input('items', []))->map(function ($item) use ($request, $canOverrideRate, &$rateOverrides) {
+                $latestRate = MetalRate::latestRate(
+                    $item['metal_type'] ?? 'Gold',
+                    $item['purity'] ?? '22K',
+                    (int) $request->input('branch_id') ?: null
+                );
+                $submittedRate = (float) ($item['metal_rate'] ?? 0);
+                if ($latestRate > 0 && abs($submittedRate - $latestRate) > 0.005) {
+                    $rateOverrides[] = [
+                        'product_name' => $item['product_name'] ?? 'Item',
+                        'purity' => $item['purity'] ?? '22K',
+                        'approved_rate' => $latestRate,
+                        'used_rate' => $canOverrideRate ? $submittedRate : $latestRate,
+                    ];
+                    if (! $canOverrideRate) {
+                        $item['metal_rate'] = $latestRate;
+                    }
+                }
+
+                return $item;
+            })->all();
+
             $calc = $calculator->calculateInvoice(
-                $request->input('items'),
+                $items,
                 $request->only(['discount_amount', 'gst_type', 'rounding_mode', 'old_gold_deduction', 'advance_adjusted', 'scheme_adjusted'])
             );
 
@@ -97,7 +133,7 @@ class PosController extends Controller
             $status = $invoiceType === 'estimate' ? 'estimate' : ($balanceDue <= 0 ? 'paid' : ($paidAmount > 0 ? 'partial' : 'credit'));
 
             $nextId = (Invoice::max('id') ?? 0) + 1;
-            $invoiceNo = 'INV-' . date('Y') . '-' . str_pad($nextId, 4, '0', STR_PAD_LEFT);
+            $invoiceNo = 'INV-'.date('Y').'-'.str_pad($nextId, 4, '0', STR_PAD_LEFT);
 
             $invoice = Invoice::create([
                 'invoice_no' => $invoiceNo,
@@ -122,11 +158,12 @@ class PosController extends Controller
                 'paid_amount' => $paidAmount,
                 'balance_due' => $balanceDue,
                 'status' => $status,
-                'notes' => $request->notes,
+                'notes' => collect([$request->notes, $canOverrideRate && $rateOverrides ? 'Rate override: '.collect($rateOverrides)->map(fn ($o) => "{$o['product_name']} ({$o['purity']}) approved ₹{$o['approved_rate']}/g → used ₹{$o['used_rate']}/g")->implode('; ') : null])
+                    ->filter()->implode("\n") ?: null,
                 'billed_at' => now(),
             ]);
 
-            foreach ($request->input('items') as $idx => $rawItem) {
+            foreach ($items as $idx => $rawItem) {
                 $ci = $calc['items'][$idx];
                 $invItemId = $rawItem['inventory_item_id'] ?? null;
 
@@ -204,6 +241,17 @@ class PosController extends Controller
 
             AuditService::log('POS', 'create_invoice', "Generated invoice {$invoiceNo} for ₹{$grandTotal}", $invoice);
 
+            foreach ($rateOverrides as $override) {
+                AuditService::log('POS', 'metal_rate_override', sprintf(
+                    'Invoice %s: %s (%s) approved rate ₹%s/g, %s ₹%s/g by %s',
+                    $invoiceNo, $override['product_name'], $override['purity'],
+                    number_format((float) $override['approved_rate'], 2),
+                    $canOverrideRate ? 'override used' : 'auto rate enforced',
+                    number_format((float) $override['used_rate'], 2),
+                    Auth::user()->name
+                ), $invoice);
+            }
+
             return redirect()->route('pos.invoice', ['invoice' => $invoice->id])
                 ->with('success', "Invoice {$invoiceNo} generated successfully!");
         });
@@ -213,6 +261,7 @@ class PosController extends Controller
     {
         $invoice->load(['branch', 'customer', 'salesperson', 'cashier', 'items.inventoryItem', 'payments']);
         $format = $request->get('format', 'a4');
+
         return view('pos.invoice', compact('invoice', 'format'));
     }
 
@@ -263,7 +312,7 @@ class PosController extends Controller
 
         $invoice = Invoice::findOrFail($data['invoice_id']);
         $ret = SalesReturn::create($data + [
-            'return_no' => 'RET-' . strtoupper(Str::random(6)),
+            'return_no' => 'RET-'.strtoupper(Str::random(6)),
             'customer_id' => $invoice->customer_id,
             'branch_id' => $invoice->branch_id,
             'status' => Auth::user()->hasRole(['admin', 'manager']) ? 'approved' : 'pending_approval',
@@ -275,6 +324,7 @@ class PosController extends Controller
         }
 
         AuditService::log('SalesReturn', 'create', "Registered {$data['return_type']} {$ret->return_no}", $ret);
+
         return back()->with('success', "Sales return {$ret->return_no} recorded.");
     }
 
@@ -292,6 +342,7 @@ class PosController extends Controller
         $invoice->delete();
 
         AuditService::log('POS', 'delete_invoice', "Deleted invoice {$invNo}");
+
         return back()->with('success', "Invoice {$invNo} deleted and stock restored.");
     }
 
@@ -301,7 +352,7 @@ class PosController extends Controller
         $salesReturn->delete();
 
         AuditService::log('SalesReturn', 'delete', "Deleted return {$retNo}");
+
         return back()->with('success', "Sales return {$retNo} deleted.");
     }
 }
-

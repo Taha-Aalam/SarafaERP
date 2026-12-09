@@ -120,12 +120,20 @@
             </div>
 
             <div class="flex items-center gap-4 text-xs">
+                @php($tickerGold24k = \App\Models\MetalRate::latestApprovedRow('Gold', '24K'))
+                @php($tickerStale = \App\Models\MetalRate::latestRateIsStale())
                 <div class="hidden md:flex items-center gap-3 rounded-lg bg-slate-50 px-3 py-2 font-mono text-slate-600 tabular-nums">
+                    <span class="inline-block w-2 h-2 rounded-full {{ $tickerStale ? 'bg-red-500' : 'bg-emerald-500' }}" role="img" aria-label="{{ $tickerStale ? 'Rate stale' : 'Rate current' }}"></span>
                     <span>24K ₹{{ number_format(\App\Models\MetalRate::latestRate('Gold', '24K'), 0) }}/g</span>
                     <span class="text-slate-300">|</span>
                     <span>22K ₹{{ number_format(\App\Models\MetalRate::latestRate('Gold', '22K'), 0) }}/g</span>
                     <span class="text-slate-300">|</span>
                     <span>Silver ₹{{ number_format(\App\Models\MetalRate::latestRate('Silver', '999'), 0) }}/g</span>
+                    <span class="text-slate-300">|</span>
+                    <span>as of {{ $tickerGold24k?->effective_at?->timezone('Asia/Kolkata')->format('d M, h:i A') ?? '—' }}</span>
+                    @if($tickerStale)
+                        <span class="px-2 py-0.5 rounded-md bg-red-100 text-red-700 font-medium">STALE</span>
+                    @endif
                 </div>
                 <a href="{{ route('pos.index') }}" class="inline-flex items-center gap-2 bg-amber-700 hover:bg-amber-800 min-h-11 text-white px-4 py-2 rounded-lg font-medium transition-colors"><x-icon name="plus" /> New bill</a>
                 <form action="{{ route('logout') }}" method="POST">

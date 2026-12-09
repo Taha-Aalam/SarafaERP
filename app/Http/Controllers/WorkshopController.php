@@ -11,6 +11,7 @@ use App\Models\RepairJob;
 use App\Models\User;
 use App\Services\AuditService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 
 class WorkshopController extends Controller
@@ -23,11 +24,14 @@ class WorkshopController extends Controller
         $branches = Branch::where('is_active', true)->get();
         $customers = Customer::orderBy('name')->get();
         $artisans = User::where('role', 'artisan')->get();
-        $rate22k = MetalRate::latestRate('Gold', '22K');
+        $rate22kRow = MetalRate::latestApprovedRow('Gold', '22K');
+        $rate22k = $rate22kRow ? (float) $rate22kRow->rate_per_gram : 0.0;
+        $rate22kEffectiveAt = $rate22kRow?->effective_at?->timezone('Asia/Kolkata')->format('d M, h:i A');
+        $canOverrideRate = Auth::user()->canOverrideMetalRate();
 
         return view('workshop.index', compact(
             'manufacturingOrders', 'customOrders', 'repairJobs',
-            'branches', 'customers', 'artisans', 'rate22k'
+            'branches', 'customers', 'artisans', 'rate22k', 'rate22kEffectiveAt', 'canOverrideRate'
         ));
     }
 
@@ -46,12 +50,13 @@ class WorkshopController extends Controller
         ]);
 
         $order = ManufacturingOrder::create($data + [
-            'job_no' => 'MFG-' . strtoupper(Str::random(6)),
+            'job_no' => 'MFG-'.strtoupper(Str::random(6)),
             'stage' => 'metal_issued',
             'status' => 'in_progress',
         ]);
 
         AuditService::log('Manufacturing', 'create', "Issued {$order->issued_weight}g for {$order->design_name}", $order);
+
         return back()->with('success', "Manufacturing job {$order->job_no} created.");
     }
 
@@ -92,8 +97,30 @@ class WorkshopController extends Controller
             'design_notes' => 'nullable|string',
         ]);
 
+        // Locked rate always comes from the latest approved rate for the
+        // chosen metal/purity; only admin/manager may override (audited).
+        $approvedRate = MetalRate::latestRate($data['metal_type'], $data['purity'], (int) $data['branch_id'] ?: null);
+        if ($approvedRate <= 0) {
+            $approvedRate = MetalRate::latestRate('Gold', '22K');
+        }
+        $canOverrideRate = Auth::user()->canOverrideMetalRate();
+        $submittedRate = isset($data['locked_rate']) ? (float) $data['locked_rate'] : 0.0;
+        if ($approvedRate > 0 && abs($submittedRate - $approvedRate) > 0.005) {
+            if (! $canOverrideRate) {
+                $data['locked_rate'] = $approvedRate;
+            } else {
+                AuditService::log('Workshop', 'metal_rate_override', sprintf(
+                    'Custom order locked rate: approved %s %s rate ₹%s/g, manager override ₹%s/g by %s',
+                    $data['metal_type'], $data['purity'], number_format($approvedRate, 2),
+                    number_format($submittedRate, 2), Auth::user()->name
+                ));
+            }
+        } elseif ($approvedRate > 0 && empty($data['locked_rate'])) {
+            $data['locked_rate'] = $approvedRate;
+        }
+
         $order = CustomOrder::create($data + [
-            'order_no' => 'ORD-' . strtoupper(Str::random(6)),
+            'order_no' => 'ORD-'.strtoupper(Str::random(6)),
             'status' => 'in_production',
         ]);
 
@@ -103,6 +130,7 @@ class WorkshopController extends Controller
     public function updateCustomOrderStatus(CustomOrder $order, Request $request)
     {
         $order->update(['status' => $request->validate(['status' => 'required|string'])['status']]);
+
         return back()->with('success', "Custom order {$order->order_no} updated.");
     }
 
@@ -120,7 +148,7 @@ class WorkshopController extends Controller
         ]);
 
         $job = RepairJob::create($data + [
-            'job_no' => 'REP-' . strtoupper(Str::random(6)),
+            'job_no' => 'REP-'.strtoupper(Str::random(6)),
             'status' => 'received',
         ]);
 
@@ -135,6 +163,7 @@ class WorkshopController extends Controller
         ]);
 
         $repairJob->update($data);
+
         return back()->with('success', "Repair {$repairJob->job_no} updated.");
     }
 
@@ -144,6 +173,7 @@ class WorkshopController extends Controller
         $order->delete();
 
         AuditService::log('Manufacturing', 'delete', "Deleted manufacturing order {$jobNo}");
+
         return back()->with('success', "Manufacturing order {$jobNo} deleted.");
     }
 
@@ -153,6 +183,7 @@ class WorkshopController extends Controller
         $order->delete();
 
         AuditService::log('CustomOrder', 'delete', "Deleted custom order {$orderNo}");
+
         return back()->with('success', "Custom order {$orderNo} deleted.");
     }
 
@@ -162,7 +193,7 @@ class WorkshopController extends Controller
         $repairJob->delete();
 
         AuditService::log('RepairJob', 'delete', "Deleted repair job {$jobNo}");
+
         return back()->with('success', "Repair job {$jobNo} deleted.");
     }
 }
-

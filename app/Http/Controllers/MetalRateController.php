@@ -11,7 +11,6 @@ use App\Services\JewelleryPriceCalculator;
 use App\Services\LiveMetalRateService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Http;
 
 class MetalRateController extends Controller
 {
@@ -32,9 +31,13 @@ class MetalRateController extends Controller
         ];
 
         $cities = LiveMetalRateService::CITIES;
-        $selectedCity = request('city', 'guwahati');
+        $selectedCity = request('city') ?: LiveMetalRateService::resolveCitySlug();
+        $liveGold24k = MetalRate::latestApprovedRow('Gold', '24K');
+        $rateIsStale = MetalRate::latestRateIsStale();
+        $rateCitySlug = LiveMetalRateService::resolveCitySlug();
+        $rateCityName = $cities[$rateCitySlug] ?? $rateCitySlug;
 
-        return view('rates.index', compact('rates', 'branches', 'diamondConfigs', 'currentRates', 'cities', 'selectedCity'));
+        return view('rates.index', compact('rates', 'branches', 'diamondConfigs', 'currentRates', 'cities', 'selectedCity', 'liveGold24k', 'rateIsStale', 'rateCitySlug', 'rateCityName'));
     }
 
     public function store(Request $request)
@@ -82,7 +85,7 @@ class MetalRateController extends Controller
             }
         }
 
-        if (!$isAdminOrManager) {
+        if (! $isAdminOrManager) {
             ApprovalRequest::create([
                 'branch_id' => Auth::user()->branch_id,
                 'type' => 'rate_change',
@@ -103,6 +106,7 @@ class MetalRateController extends Controller
     {
         $metalRate->update(['status' => 'approved', 'approved_by' => Auth::id()]);
         AuditService::log('MetalRates', 'approve', "Approved rate #{$metalRate->id}", $metalRate);
+
         return back()->with('success', 'Rate approved.');
     }
 
@@ -118,17 +122,16 @@ class MetalRateController extends Controller
     public function syncLiveRates(Request $request)
     {
         try {
-            $city = $request->input('city', 'guwahati');
+            $city = $request->input('city', '');
             $branchId = $request->input('branch_id') ?: null;
 
             $result = LiveMetalRateService::sync($city, $branchId, Auth::id());
 
             AuditService::log('MetalRates', 'sync_api', "Live rates synced for {$result['city']}: 24K @ ₹{$result['gold_24k']}/g, 22K @ ₹{$result['gold_22k']}/g, Silver @ ₹{$result['silver_999']}/g");
 
-            return back()->with('success', "Live market rates successfully updated for {$result['city']}: 24K Gold @ ₹" . number_format($result['gold_24k'], 2) . "/g, 22K Gold @ ₹" . number_format($result['gold_22k'], 2) . "/g, Silver 999 @ ₹" . number_format($result['silver_999'], 2) . "/g.");
+            return back()->with('success', "Live market rates successfully updated for {$result['city']}: 24K Gold @ ₹".number_format($result['gold_24k'], 2).'/g, 22K Gold @ ₹'.number_format($result['gold_22k'], 2).'/g, Silver 999 @ ₹'.number_format($result['silver_999'], 2).'/g.');
         } catch (\Throwable $e) {
-            return back()->withErrors(['api' => 'Live market sync failed: ' . $e->getMessage()]);
+            return back()->withErrors(['api' => 'Live market sync failed: '.$e->getMessage()]);
         }
     }
 }
-

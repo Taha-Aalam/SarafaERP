@@ -9,6 +9,16 @@
         <div>
             <h2 class="text-sm font-medium text-slate-900">Live showroom rate board</h2>
             <p class="text-xs text-slate-500 mt-1">Rates used across POS billing, jewellery valuation, and old gold exchange.</p>
+            <p class="text-xs mt-1 flex flex-wrap items-center gap-2">
+                <span class="inline-block w-2 h-2 rounded-full {{ $rateIsStale ? 'bg-red-500' : 'bg-emerald-500' }}" role="img" aria-label="{{ $rateIsStale ? 'Rate stale' : 'Rate current' }}"></span>
+                <span class="text-slate-600">Live source: <span class="font-medium text-slate-800">{{ $rateCityName }}</span> · {{ $liveGold24k?->notes ?? '—' }}</span>
+                <span class="text-slate-500">as of {{ $liveGold24k?->effective_at?->timezone('Asia/Kolkata')->format('d M Y, h:i A') ?? 'no approved rate' }} IST</span>
+                @if($rateIsStale)
+                    <span class="px-2 py-0.5 rounded-md bg-red-100 text-red-700 font-medium">STALE — older than 2h in market hours</span>
+                @else
+                    <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-700 font-medium">CURRENT</span>
+                @endif
+            </p>
         </div>
         <form action="{{ route('rates.sync') }}" method="POST" class="flex flex-wrap items-center gap-2">
             @csrf
@@ -17,7 +27,7 @@
                 <div class="w-36">
                     <x-field name="city" label="Market hub" type="select">
                         @foreach($cities as $slug => $cName)
-                            <option value="{{ $slug }}" {{ ($selectedCity ?? 'guwahati') === $slug ? 'selected' : '' }}>{{ $cName }}</option>
+                            <option value="{{ $slug }}" {{ ($selectedCity ?? 'india') === $slug ? 'selected' : '' }}>{{ $cName }}</option>
                         @endforeach
                     </x-field>
                 </div>

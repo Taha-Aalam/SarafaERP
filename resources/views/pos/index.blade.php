@@ -64,8 +64,14 @@
                                 <input type="number" step="0.001" :id="'net-' + idx" x-model.number="row.net_weight" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm bg-white font-medium">
                             </div>
                             <div>
-                                <label :for="'rate-' + idx" class="block text-slate-500">Rate (₹/g)</label>
-                                <input type="number" step="0.01" :id="'rate-' + idx" x-model.number="row.metal_rate" class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm bg-white">
+                                <label :for="'rate-' + idx" class="block text-slate-500">Rate (₹/g) @if($canOverrideRate)<span class="text-amber-700 font-medium">· override</span>@else<span class="text-slate-400">· auto</span>@endif</label>
+                                @if($canOverrideRate)
+                                    <input type="number" step="0.01" :id="'rate-' + idx" x-model.number="row.metal_rate" class="w-full border border-amber-300 rounded-lg px-2 py-2 text-sm bg-amber-50">
+                                @else
+                                    <input type="number" step="0.01" :id="'rate-' + idx" x-model.number="row.metal_rate" readonly class="w-full border border-slate-300 rounded-lg px-2 py-2 text-sm bg-slate-100 text-slate-600" title="Auto-fetched live rate">
+                                @endif
+                                <div class="text-[11px] text-slate-400 mt-0.5" x-text="row.rate_effective_at ? 'as of ' + row.rate_effective_at : ''"></div>
+                                <div class="text-[11px] text-amber-700 mt-0.5" x-show="Math.abs(row.metal_rate - row.original_metal_rate) > 0.005">Override · approved ₹<span x-text="Number(row.original_metal_rate).toLocaleString('en-IN', {minimumFractionDigits: 2})"></span>/g</div>
                             </div>
                             <div>
                                 <label :for="'making-type-' + idx" class="block text-slate-500">Making type</label>
@@ -240,6 +246,8 @@ function jewelleryPos() {
                 stone_weight: item.stone_weight,
                 net_weight: item.net_weight,
                 metal_rate: item.metal_rate,
+                original_metal_rate: item.metal_rate,
+                rate_effective_at: item.rate_effective_at || '',
                 making_charge_type: item.making_charge_type,
                 making_charge_rate: item.making_charge_rate,
                 wastage_pct: item.wastage_pct,
@@ -262,7 +270,9 @@ function jewelleryPos() {
                 gross_weight: 10,
                 stone_weight: 0,
                 net_weight: 10,
-                metal_rate: {{ \App\Models\MetalRate::latestRate('Gold', '22K') }},
+                metal_rate: {{ $default22kRate }},
+                original_metal_rate: {{ $default22kRate }},
+                rate_effective_at: @json($default22kEffectiveAt),
                 making_charge_type: 'per_gram',
                 making_charge_rate: 600,
                 wastage_pct: 0,

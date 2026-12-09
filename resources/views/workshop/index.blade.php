@@ -61,7 +61,11 @@
                     <x-field name="estimated_weight" label="Estimated weight (g)" type="number" step="0.001" required />
                 </div>
                 <div class="grid grid-cols-3 gap-2">
-                    <x-field name="locked_rate" label="Locked rate" type="number" step="1" value="{{ $rate22k }}" />
+                    <div class="space-y-2">
+                        <label for="locked_rate" class="block text-xs font-medium text-slate-700">Locked rate (₹/g) @if($canOverrideRate)<span class="text-amber-700">· override</span>@else<span class="text-slate-400">· auto</span>@endif</label>
+                        <input id="locked_rate" name="locked_rate" type="number" step="1" value="{{ $rate22k }}" @readonly(!$canOverrideRate) class="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none {{ $canOverrideRate ? 'border-amber-300 bg-amber-50 focus:ring-2 focus:ring-amber-700' : 'border-slate-300 bg-slate-100 text-slate-600' }}">
+                        <p class="text-[11px] text-slate-400">@if($rate22kEffectiveAt) Latest approved 22K rate as of {{ $rate22kEffectiveAt }} @else Latest approved 22K rate @endif</p>
+                    </div>
                     <x-field name="estimated_amount" label="Estimated amount (₹)" type="number" step="1" required />
                     <x-field name="advance_paid" label="Advance paid (₹)" type="number" step="1" value="0" />
                 </div>
